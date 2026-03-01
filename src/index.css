@@ -1,0 +1,112 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --bg:     #03060e;
+  --blue:   #3d8ef8;
+  --cyan:   #25e8e8;
+  --txt:    #d4e6f8;
+  --txt2:   #8ca0ba;
+  --radius: 6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--txt);
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Landing wrapper ── */
+.landing {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* GridScan fills behind everything */
+.gridscan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gridscan canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* Dark vignette so text stays readable */
+.landing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 25%, rgba(3,6,14,.72) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── Center content ── */
+.landing-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 0 32px;
+}
+
+.landing-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 72px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--txt);
+}
+
+.landing-desc {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--txt2);
+  max-width: 420px;
+  line-height: 1.55;
+}
+
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 32px;
+  background: linear-gradient(135deg, #1e4faa, #0d2a6e);
+  border: 1px solid rgba(61, 142, 248, 0.5);
+  border-radius: var(--radius);
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  transition: all .2s;
+  box-shadow: 0 0 28px rgba(61,142,248,.28), 0 4px 24px rgba(0,0,0,.45);
+  letter-spacing: 0.01em;
+  margin-top: 8px;
+}
+
+.landing-btn:hover {
+  background: linear-gradient(135deg, #2558c0, #0f3080);
+  box-shadow: 0 0 42px rgba(61,142,248,.45), 0 6px 32px rgba(0,0,0,.55);
+  transform: translateY(-2px);
+}

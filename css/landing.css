@@ -1,0 +1,370 @@
+/* ══════════════════════════════════════════
+   landing.css — NeuroAccess Landing Page
+   Overrides app-specific main.css rules,
+   adds landing layout & component styles
+══════════════════════════════════════════ */
+
+/* ── Override app's overflow:hidden ── */
+html, body {
+  height: auto !important;
+  overflow: visible !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+#root {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* ══════════════════════════════════════════
+   NAV
+══════════════════════════════════════════ */
+.ln-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+  background: rgba(3, 6, 14, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.ln-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--txt);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.ln-logo span { color: var(--cyan); }
+
+.ln-launch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 20px;
+  background: linear-gradient(135deg, #1e4faa, #0d2a6e);
+  border: 1px solid rgba(61, 142, 248, 0.4);
+  border-radius: var(--radius);
+  color: var(--blu3);
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .2s;
+  box-shadow: 0 0 14px rgba(61,142,248,.18);
+}
+
+.ln-launch-btn:hover {
+  background: linear-gradient(135deg, #254fba, #0d2a7e);
+  box-shadow: 0 0 24px rgba(61,142,248,.35);
+  transform: translateY(-1px);
+  color: white;
+}
+
+/* ══════════════════════════════════════════
+   HERO
+══════════════════════════════════════════ */
+.ln-hero {
+  position: relative;
+  height: 100vh;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Aurora canvas container (filled by component) */
+.aurora-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.aurora-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* Dark vignette overlay so text stays readable */
+.ln-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(3,6,14,.65) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ln-hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 760px;
+  padding: 0 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* ── Badge ── */
+.ln-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 16px;
+  background: rgba(37, 232, 232, 0.07);
+  border: 1px solid rgba(37, 232, 232, 0.22);
+  border-radius: 100px;
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--cyan);
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.ln-badge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan);
+  animation: blink 2.2s ease infinite;
+  flex-shrink: 0;
+}
+
+/* ── Hero title (wraps BlurText <p>) ── */
+.ln-title p {
+  font-family: 'Syne', sans-serif !important;
+  font-size: 68px !important;
+  font-weight: 800 !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--txt) !important;
+  justify-content: center;
+  gap: 0;
+  margin: 0;
+}
+
+/* ── Hero subtitle (wraps BlurText <p>) ── */
+.ln-sub p {
+  font-family: 'Syne', sans-serif !important;
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  color: var(--txt2) !important;
+  justify-content: center;
+  gap: 0;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* ── CTA button ── */
+.ln-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 34px;
+  background: linear-gradient(135deg, #1e4faa, #0d2a6e);
+  border: 1px solid rgba(61, 142, 248, 0.5);
+  border-radius: var(--radius);
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: all .2s;
+  box-shadow: 0 0 28px rgba(61,142,248,.28), 0 4px 24px rgba(0,0,0,.45);
+  letter-spacing: 0.01em;
+}
+
+.ln-cta:hover {
+  background: linear-gradient(135deg, #2558c0, #0f3080);
+  box-shadow: 0 0 42px rgba(61,142,248,.45), 0 6px 32px rgba(0,0,0,.55);
+  transform: translateY(-2px);
+}
+
+/* ══════════════════════════════════════════
+   STATS STRIP
+══════════════════════════════════════════ */
+.ln-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 52px 0;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.ln-stat {
+  flex: 1;
+  max-width: 220px;
+  text-align: center;
+  padding: 0 40px;
+  position: relative;
+}
+
+.ln-stat + .ln-stat::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10%;
+  bottom: 10%;
+  width: 1px;
+  background: var(--border);
+}
+
+.ln-stat-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--cyan);
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+}
+
+.ln-stat-val sup {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--blue);
+  letter-spacing: 0;
+}
+
+.ln-stat-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--mut);
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+  margin-top: 10px;
+}
+
+/* ══════════════════════════════════════════
+   FEATURES
+══════════════════════════════════════════ */
+.ln-features {
+  padding: 88px 48px 80px;
+  max-width: 1060px;
+  margin: 0 auto;
+}
+
+.ln-sec-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  text-align: center;
+  margin-bottom: 40px;
+  opacity: 0.7;
+}
+
+.ln-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+/* ── SpotlightCard override ── */
+.card-spotlight {
+  position: relative;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background-color: var(--bg4);
+  padding: 30px 26px;
+  overflow: hidden;
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --spotlight-color: rgba(61, 142, 248, 0.12);
+  transition: border-color .3s, transform .2s;
+  cursor: default;
+}
+
+.card-spotlight:hover {
+  border-color: var(--border-hi);
+  transform: translateY(-2px);
+}
+
+.card-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mouse-x) var(--mouse-y), var(--spotlight-color), transparent 70%);
+  opacity: 0;
+  transition: opacity .5s ease;
+  pointer-events: none;
+}
+
+.card-spotlight:hover::before {
+  opacity: 1;
+}
+
+.ln-card-icon {
+  font-size: 26px;
+  margin-bottom: 18px;
+  display: block;
+  line-height: 1;
+}
+
+.ln-card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--txt);
+  margin-bottom: 10px;
+  letter-spacing: 0.01em;
+}
+
+.ln-card-desc {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--txt2);
+  line-height: 1.65;
+}
+
+/* ══════════════════════════════════════════
+   FOOTER CTA
+══════════════════════════════════════════ */
+.ln-footer-cta {
+  text-align: center;
+  padding: 88px 48px 64px;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+}
+
+.ln-footer-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--txt);
+  margin-bottom: 28px;
+  letter-spacing: -0.01em;
+}
+
+.ln-disclaimer {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 22px;
+  line-height: 1.6;
+}

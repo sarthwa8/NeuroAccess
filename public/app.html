@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroAccess — Brain Tumor Triage System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+  <!-- SPLASH SCREEN -->
+  <div id="splash">
+    <div class="splash-inner">
+      <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+        <circle cx="26" cy="26" r="24" stroke="#3d8ef8" stroke-width="1.2" opacity=".35"/>
+        <circle cx="26" cy="26" r="14" stroke="#3d8ef8" stroke-width=".9" opacity=".55"/>
+        <ellipse cx="26" cy="26" rx="24" ry="9" stroke="#25e8e8" stroke-width=".9" opacity=".4" transform="rotate(-18 26 26)"/>
+        <circle cx="26" cy="26" r="4" fill="#3d8ef8" opacity=".9"/>
+        <circle cx="36" cy="16" r="3" fill="#f05540" opacity=".85"/>
+        <circle cx="16" cy="36" r="2" fill="#f0c040" opacity=".7"/>
+      </svg>
+      <div class="splash-logo">Neuro<em>Access</em></div>
+      <div class="splash-sub">BRAIN TUMOR TRIAGE SYSTEM · v2.1</div>
+      <div class="splash-bar"><div class="splash-fill" id="splashFill"></div></div>
+      <div class="splash-step" id="splashStep">Loading NiiVue renderer...</div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="hidden">
+
+    <!-- HEADER -->
+    <header>
+      <div class="hd-left">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="12.5" stroke="#3d8ef8" stroke-width="1" opacity=".4"/>
+          <circle cx="14" cy="14" r="7" stroke="#3d8ef8" stroke-width=".8" opacity=".6"/>
+          <ellipse cx="14" cy="14" rx="12.5" ry="5" stroke="#25e8e8" stroke-width=".7" opacity=".4" transform="rotate(-18 14 14)"/>
+          <circle cx="14" cy="14" r="2.4" fill="#3d8ef8" opacity=".9"/>
+          <circle cx="19.5" cy="9" r="1.7" fill="#f05540" opacity=".85"/>
+        </svg>
+        <span class="logo-text">Neuro<em>Access</em></span>
+      </div>
+      <div class="hd-center">
+        <div class="hd-tag" id="hd-patient">No patient loaded</div>
+        <div class="hd-divider"></div>
+        <div class="hd-tag" id="hd-dims">—</div>
+      </div>
+      <div class="hd-right"></div>
+    </header>
+
+    <!-- THREE PANEL LAYOUT -->
+    <div class="layout">
+
+      <!-- ═══ LEFT PANEL ═══ -->
+      <div class="panel panel-left" id="panelLeft">
+
+        <!-- Upload MRI Files -->
+        <div class="section">
+          <div class="section-label">Upload MRI Files</div>
+          <div class="upload-list">
+
+            <div class="upload-row" id="urow-flair">
+              <div class="upload-modname">MRI<span class="upload-req">*</span></div>
+              <div class="upload-status" id="ustatus-flair">No file</div>
+              <label class="upload-btn" for="file-flair" title="Upload MRI scan files (.nii / .nii.gz)">
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v7M2 4.5l3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 9.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </label>
+              <input type="file" id="file-flair" accept=".nii,.nii.gz" multiple class="file-input" onchange="onFileSelect('flair', this)">
+            </div>
+
+            <div class="upload-row" id="urow-t1">
+              <div class="upload-modname">T1</div>
+              <div class="upload-status" id="ustatus-t1">No file</div>
+              <label class="upload-btn" for="file-t1" title="Upload T1 (.nii / .nii.gz)">
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v7M2 4.5l3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 9.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </label>
+              <input type="file" id="file-t1" accept=".nii,.nii.gz" class="file-input" onchange="onFileSelect('t1', this)">
+            </div>
+
+            <div class="upload-row" id="urow-t1ce">
+              <div class="upload-modname">T1-CE</div>
+              <div class="upload-status" id="ustatus-t1ce">No file</div>
+              <label class="upload-btn" for="file-t1ce" title="Upload T1-CE (.nii / .nii.gz)">
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v7M2 4.5l3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 9.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </label>
+              <input type="file" id="file-t1ce" accept=".nii,.nii.gz" class="file-input" onchange="onFileSelect('t1ce', this)">
+            </div>
+
+            <div class="upload-row" id="urow-t2">
+              <div class="upload-modname">T2</div>
+              <div class="upload-status" id="ustatus-t2">No file</div>
+              <label class="upload-btn" for="file-t2" title="Upload T2 (.nii / .nii.gz)">
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v7M2 4.5l3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 9.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </label>
+              <input type="file" id="file-t2" accept=".nii,.nii.gz" class="file-input" onchange="onFileSelect('t2', this)">
+            </div>
+
+          </div>
+
+          <!-- Patient ID inferred from filename -->
+          <div class="pt-id-row hidden" id="ptIdDisplay">
+            <span class="pt-id-label">Patient</span>
+            <span class="pt-id-val" id="ptIdVal">—</span>
+          </div>
+
+          <button class="load-btn" id="loadBtn" onclick="loadPatient()" disabled>
+            <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2 5.5h7M5.5 2l3.5 3.5L5.5 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Load Patient
+          </button>
+        </div>
+
+        <!-- Modalities -->
+        <div class="section">
+          <div class="section-label">Modalities</div>
+          <div class="modality-list" id="modalityList">
+            <div class="mod mod-locked" id="mod-flair" onclick="switchModality('flair')">
+              <div class="mod-dot"></div>
+              <div class="mod-info">
+                <div class="mod-name">FLAIR</div>
+                <div class="mod-desc">Fluid-attenuated IR</div>
+              </div>
+              <div class="mod-size" id="modsize-flair">—</div>
+            </div>
+            <div class="mod mod-locked" id="mod-t1ce" onclick="switchModality('t1ce')">
+              <div class="mod-dot"></div>
+              <div class="mod-info">
+                <div class="mod-name">T1-CE</div>
+                <div class="mod-desc">Contrast enhanced</div>
+              </div>
+              <div class="mod-size" id="modsize-t1ce">—</div>
+            </div>
+            <div class="mod mod-locked" id="mod-t1" onclick="switchModality('t1')">
+              <div class="mod-dot"></div>
+              <div class="mod-info">
+                <div class="mod-name">T1</div>
+                <div class="mod-desc">T1-weighted</div>
+              </div>
+              <div class="mod-size" id="modsize-t1">—</div>
+            </div>
+            <div class="mod mod-locked" id="mod-t2" onclick="switchModality('t2')">
+              <div class="mod-dot"></div>
+              <div class="mod-info">
+                <div class="mod-name">T2</div>
+                <div class="mod-desc">T2-weighted</div>
+              </div>
+              <div class="mod-size" id="modsize-t2">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Segmentation Overlay -->
+        <div class="section">
+          <div class="section-label">Segmentation Overlay</div>
+          <div class="overlay-toggles">
+            <div class="ov-toggle active" id="ov-wt" onclick="toggleOverlay('wt', this)">
+              <div class="ov-swatch" style="background:#3ddc6e"></div>
+              <div class="ov-info">
+                <div class="ov-name">Whole Tumor</div>
+                <div class="ov-sub">Edema (NCR+ED+ET)</div>
+              </div>
+              <div class="ov-vol" id="ov-vol-wt">211,979 mm³</div>
+            </div>
+            <div class="ov-toggle active" id="ov-tc" onclick="toggleOverlay('tc', this)">
+              <div class="ov-swatch" style="background:#f0c040"></div>
+              <div class="ov-info">
+                <div class="ov-name">Tumor Core</div>
+                <div class="ov-sub">NCR + ET regions</div>
+              </div>
+              <div class="ov-vol" id="ov-vol-tc">43,185 mm³</div>
+            </div>
+            <div class="ov-toggle active" id="ov-et" onclick="toggleOverlay('et', this)">
+              <div class="ov-swatch" style="background:#f05540"></div>
+              <div class="ov-info">
+                <div class="ov-name">Enhancing Tumor</div>
+                <div class="ov-sub">Active ET region</div>
+              </div>
+              <div class="ov-vol" id="ov-vol-et">27,742 mm³</div>
+            </div>
+          </div>
+          <div class="opacity-row">
+            <span class="op-label">Overlay Opacity</span>
+            <input type="range" min="0" max="100" value="60" id="overlayOpacity" oninput="setOverlayOpacity(this.value)">
+            <span class="op-val" id="opVal">60%</span>
+          </div>
+        </div>
+
+        <!-- Run Analysis -->
+        <div class="section">
+          <button class="run-btn" id="runBtn" onclick="runAnalysis()">
+            <svg width="14" height="14" viewBox="0 0 14 14"><polygon points="3,1 13,7 3,13" fill="white"/></svg>
+            Run Analysis
+          </button>
+        </div>
+
+        <!-- Pipeline Steps -->
+        <div class="section">
+          <div class="section-label">Pipeline</div>
+          <div class="pipeline" id="pipeline">
+            <div class="pipe-step" id="ps-0">
+              <div class="ps-icon"><span class="ps-num">1</span></div>
+              <div class="ps-body">
+                <div class="ps-name">Image Preparation</div>
+                <div class="ps-sub">Standardizing MRI scan quality</div>
+              </div>
+              <div class="ps-time" id="pt-0">—</div>
+            </div>
+            <div class="pipe-step" id="ps-1">
+              <div class="ps-icon"><span class="ps-num">2</span></div>
+              <div class="ps-body">
+                <div class="ps-name">Tumor Segmentation</div>
+                <div class="ps-sub">Mapping tumor boundaries in 3D</div>
+              </div>
+              <div class="ps-time" id="pt-1">—</div>
+            </div>
+            <div class="pipe-step" id="ps-2">
+              <div class="ps-icon"><span class="ps-num">3</span></div>
+              <div class="ps-body">
+                <div class="ps-name">Tumor Characterization</div>
+                <div class="ps-sub">Measuring shape, size & tissue signal</div>
+              </div>
+              <div class="ps-time" id="pt-2">—</div>
+            </div>
+            <div class="pipe-step" id="ps-3">
+              <div class="ps-icon"><span class="ps-num">4</span></div>
+              <div class="ps-body">
+                <div class="ps-name">Biomarker Analysis</div>
+                <div class="ps-sub">Identifying key prognostic indicators</div>
+              </div>
+              <div class="ps-time" id="pt-3">—</div>
+            </div>
+            <div class="pipe-step" id="ps-4">
+              <div class="ps-icon"><span class="ps-num">5</span></div>
+              <div class="ps-body">
+                <div class="ps-name">Prognosis Estimation</div>
+                <div class="ps-sub">Estimating patient survival outlook</div>
+              </div>
+              <div class="ps-time" id="pt-4">—</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══ CENTER PANEL ═══ -->
+      <div class="panel panel-center">
+
+        <!-- Viewer Controls Bar -->
+        <div class="viewer-bar">
+          <div class="view-tabs">
+            <button class="vtab"        id="vt-axial"    onclick="setSliceType('axial',this)">Axial</button>
+            <button class="vtab"        id="vt-coronal"  onclick="setSliceType('coronal',this)">Coronal</button>
+            <button class="vtab"        id="vt-sagittal" onclick="setSliceType('sagittal',this)">Sagittal</button>
+            <button class="vtab"        id="vt-3d"       onclick="setSliceType('render',this)">3D Render</button>
+            <button class="vtab active" id="vt-multi"    onclick="setSliceType('multi',this)">Multi-view</button>
+          </div>
+          <div class="viewer-controls">
+            <button class="vc-btn" onclick="resetView()" title="Reset view">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5A4.5 4.5 0 1 1 6.5 11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M2 3.5V6.5H5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="vc-btn" id="btn-crosshair" onclick="toggleCrosshair()" title="Toggle crosshair">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><line x1="6.5" y1="1" x2="6.5" y2="12" stroke="currentColor" stroke-width="1.2"/><line x1="1" y1="6.5" x2="12" y2="6.5" stroke="currentColor" stroke-width="1.2"/><circle cx="6.5" cy="6.5" r="2" stroke="currentColor" stroke-width="1.2"/></svg>
+            </button>
+            <button class="vc-btn" id="btn-colorbar" onclick="toggleColorbar()" title="Colorbar">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="4" width="11" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><line x1="4" y1="4" x2="4" y2="9" stroke="currentColor" stroke-width="1"/><line x1="7" y1="4" x2="7" y2="9" stroke="currentColor" stroke-width="1"/></svg>
+            </button>
+            <div class="colormap-select">
+              <select id="colormapSelect" onchange="setColormap(this.value)">
+                <option value="gray">Gray</option>
+                <option value="hot">Hot</option>
+                <option value="cool">Cool</option>
+                <option value="redyell">Red-Yellow</option>
+                <option value="green">Green</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- NiiVue Canvas -->
+        <div class="niivue-wrap" id="niivueWrap">
+          <canvas id="gl"></canvas>
+        </div>
+
+        <!-- Info Bar -->
+        <div class="info-bar">
+          <div class="ib-item">
+            <span class="ib-key">Voxel</span>
+            <span class="ib-val" id="ib-voxel">—</span>
+          </div>
+          <div class="ib-item">
+            <span class="ib-key">Position</span>
+            <span class="ib-val" id="ib-pos">—</span>
+          </div>
+          <div class="ib-item">
+            <span class="ib-key">Slice</span>
+            <span class="ib-val" id="ib-slice">—</span>
+          </div>
+          <div class="ib-item">
+            <span class="ib-key">Volume</span>
+            <span class="ib-val" id="ib-dims">—</span>
+          </div>
+          <div class="ib-spacer"></div>
+          <div class="legend-items">
+            <div class="leg"><div class="leg-dot" style="background:#3ddc6e"></div>WT</div>
+            <div class="leg"><div class="leg-dot" style="background:#f0c040"></div>TC</div>
+            <div class="leg"><div class="leg-dot" style="background:#f05540"></div>ET</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══ RIGHT PANEL ═══ -->
+      <div class="panel panel-right" id="panelRight">
+
+        <!-- Triage -->
+        <div class="section" style="padding-bottom:0;border-bottom:none">
+          <div class="section-label">Triage Recommendation</div>
+        </div>
+        <div class="triage-card" id="triageCard">
+          <div class="tc-loading" id="tc-loading"></div>
+          <div class="tc-result hidden" id="tc-result">
+            <div class="tc-eyebrow" id="tc-eyebrow">TRIAGE OUTPUT</div>
+            <div class="tc-verdict" id="tc-verdict">—</div>
+            <div class="tc-message" id="tc-message">—</div>
+            <div class="tc-conf-row">
+              <span class="tc-conf-label">Confidence</span>
+              <span class="tc-conf-val" id="tc-conf-val">—</span>
+            </div>
+            <div class="tc-conf-bar">
+              <div class="tc-conf-fill" id="tc-conf-fill" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Survival Prediction -->
+        <div class="section" style="padding-bottom:6px">
+          <div class="section-label">Survival Prediction</div>
+        </div>
+        <div class="survival-bars" id="survivalBars">
+          <div class="sv-row">
+            <div class="sv-label">SHORT<div class="sv-range">≤300 days</div></div>
+            <div class="sv-track"><div class="sv-fill sv-short" id="svf-short" style="width:0%"><span class="sv-tag" id="svt-short"></span></div></div>
+            <div class="sv-pct" id="svp-short">—</div>
+          </div>
+          <div class="sv-row">
+            <div class="sv-label">MID<div class="sv-range">301–450d</div></div>
+            <div class="sv-track"><div class="sv-fill sv-mid" id="svf-mid" style="width:0%"><span class="sv-tag" id="svt-mid"></span></div></div>
+            <div class="sv-pct" id="svp-mid">—</div>
+          </div>
+          <div class="sv-row">
+            <div class="sv-label">LONG<div class="sv-range">&gt;450 days</div></div>
+            <div class="sv-track"><div class="sv-fill sv-long" id="svf-long" style="width:0%"><span class="sv-tag" id="svt-long"></span></div></div>
+            <div class="sv-pct" id="svp-long">—</div>
+          </div>
+        </div>
+
+        <!-- Patient Record — actual outcome (shown when patient is in BraTS database) -->
+        <div class="sv-actual hidden" id="svActual">
+          <span class="sv-actual-label">Patient Record</span>
+          <div class="sv-actual-content" id="svActualContent">—</div>
+        </div>
+
+        <!-- Dice Scores -->
+        <div class="section" style="padding-bottom:6px">
+          <div class="section-label">Segmentation Metrics</div>
+        </div>
+        <div class="dice-grid">
+          <div class="dice-card">
+            <div class="dice-region" style="color:var(--grn)">WT</div>
+            <div class="dice-val wt" id="dv-wt">—</div>
+            <div class="dice-label">Dice Score</div>
+            <div class="dice-bar"><div class="dice-fill df-wt" id="df-wt" style="width:0%"></div></div>
+          </div>
+          <div class="dice-card">
+            <div class="dice-region" style="color:var(--yel)">TC</div>
+            <div class="dice-val tc" id="dv-tc">—</div>
+            <div class="dice-label">Dice Score</div>
+            <div class="dice-bar"><div class="dice-fill df-tc" id="df-tc" style="width:0%"></div></div>
+          </div>
+          <div class="dice-card">
+            <div class="dice-region" style="color:var(--red)">ET</div>
+            <div class="dice-val et" id="dv-et">—</div>
+            <div class="dice-label">Dice Score</div>
+            <div class="dice-bar"><div class="dice-fill df-et" id="df-et" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="hausdorff-row">
+          <div class="hd95-item"><span class="hd95-key">HD95 WT</span><span class="hd95-val" id="hd-wt">—</span></div>
+          <div class="hd95-item"><span class="hd95-key">HD95 TC</span><span class="hd95-val" id="hd-tc">—</span></div>
+          <div class="hd95-item"><span class="hd95-key">HD95 ET</span><span class="hd95-val" id="hd-et">—</span></div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+          <div class="disc-title">⚠ Clinical Disclaimer</div>
+          <div class="disc-body">Triage support tool only. Does not replace specialist diagnosis. All outputs require review by a qualified physician before clinical action.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { Niivue, NVImage } from "https://unpkg.com/@niivue/niivue@0.57.0/dist/index.js"
+    window.NiivueLib = { Niivue, NVImage }
+  </script>
+  <script src="js/pipeline.js?v=7"></script>
+  <script src="js/ui.js?v=8"></script>
+  <script src="js/viewer.js?v=7"></script>
+  <script src="js/main.js?v=10"></script>
+
+</body>
+</html>
