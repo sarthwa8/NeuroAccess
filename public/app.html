@@ -3,414 +3,331 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NeuroAccess — Brain Tumor Triage System</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/main.css">
+  <meta name="color-scheme" content="dark">
+  <title>NeuroAccess — Brain Tumor Triage Workstation</title>
+  <link rel="preload" href="vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css?v=1">
 </head>
 <body>
 
-  <!-- SPLASH SCREEN -->
-  <div id="splash">
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+      <symbol id="i-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol>
+      <symbol id="i-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M8 8v8M13 8v8"/></symbol>
+      <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
+      <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3zM12 10v4.5M12 17.5h.01"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+      <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-urgent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3zM12 10v4.5M12 17.5h.01"/></symbol>
+      <symbol id="i-routine" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+      <symbol id="i-scan" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 24V14h10M48 14h10v10M58 48v10H48M24 58H14V48"/><path d="M36 22c-9 0-15 6-15 14 0 5 2 8 5 10 0 4 3 7 7 7h6c4 0 7-3 7-7 3-2 5-5 5-10 0-8-6-14-15-14z" opacity=".85"/><path d="M36 22v30M28 32c3 0 5 2 8 2s5-2 8-2" opacity=".5"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- SPLASH -->
+  <div id="splash" role="status" aria-live="polite">
     <div class="splash-inner">
-      <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-        <circle cx="26" cy="26" r="24" stroke="#3d8ef8" stroke-width="1.2" opacity=".35"/>
-        <circle cx="26" cy="26" r="14" stroke="#3d8ef8" stroke-width=".9" opacity=".55"/>
-        <ellipse cx="26" cy="26" rx="24" ry="9" stroke="#25e8e8" stroke-width=".9" opacity=".4" transform="rotate(-18 26 26)"/>
-        <circle cx="26" cy="26" r="4" fill="#3d8ef8" opacity=".9"/>
-        <circle cx="36" cy="16" r="3" fill="#f05540" opacity=".85"/>
-        <circle cx="16" cy="36" r="2" fill="#f0c040" opacity=".7"/>
-      </svg>
       <div class="splash-logo">Neuro<em>Access</em></div>
-      <div class="splash-sub">BRAIN TUMOR TRIAGE SYSTEM · v2.1</div>
       <div class="splash-bar"><div class="splash-fill" id="splashFill"></div></div>
-      <div class="splash-step" id="splashStep">Loading NiiVue renderer...</div>
+      <div class="splash-step" id="splashStep">Starting viewer…</div>
     </div>
   </div>
 
-  <!-- MAIN APP -->
+  <!-- APP -->
   <div id="app" class="hidden">
 
-    <!-- HEADER -->
-    <header>
-      <div class="hd-left">
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-          <circle cx="14" cy="14" r="12.5" stroke="#3d8ef8" stroke-width="1" opacity=".4"/>
-          <circle cx="14" cy="14" r="7" stroke="#3d8ef8" stroke-width=".8" opacity=".6"/>
-          <ellipse cx="14" cy="14" rx="12.5" ry="5" stroke="#25e8e8" stroke-width=".7" opacity=".4" transform="rotate(-18 14 14)"/>
-          <circle cx="14" cy="14" r="2.4" fill="#3d8ef8" opacity=".9"/>
-          <circle cx="19.5" cy="9" r="1.7" fill="#f05540" opacity=".85"/>
+    <header class="topbar">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle cx="14" cy="14" r="12.5" stroke="#5aa2ff" stroke-width="1.3" opacity=".5"/>
+          <circle cx="14" cy="14" r="7" stroke="#5aa2ff" stroke-width="1.2" opacity=".75"/>
+          <circle cx="14" cy="14" r="2.6" fill="#5aa2ff"/>
+          <circle cx="19.6" cy="8.8" r="1.8" fill="#f2685d"/>
         </svg>
-        <span class="logo-text">Neuro<em>Access</em></span>
+        <a class="logo-text" href="/" style="color:inherit;text-decoration:none" title="Back to home">Neuro<em>Access</em></a>
+        <span class="proto-pill" title="Research prototype. Not a medical device.">Research prototype · not for clinical use</span>
       </div>
-      <div class="hd-center">
-        <div class="hd-tag" id="hd-patient">No patient loaded</div>
-        <div class="hd-divider"></div>
-        <div class="hd-tag" id="hd-dims">—</div>
+
+      <ol class="stepper" id="stepper" aria-label="Workflow progress">
+        <li class="step is-current" data-step="load"><span class="step-n"><span>1</span></span><span class="lbl">Load case</span></li>
+        <li class="step" data-step="review"><span class="step-n"><span>2</span></span><span class="lbl">Review scan</span></li>
+        <li class="step" data-step="analyze"><span class="step-n"><span>3</span></span><span class="lbl">Run analysis</span></li>
+        <li class="step" data-step="triage"><span class="step-n"><span>4</span></span><span class="lbl">Triage result</span></li>
+      </ol>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnFullscreen" type="button" title="Toggle fullscreen (F)" aria-label="Toggle fullscreen"><svg width="18" height="18"><use href="#i-full"/></svg></button>
+        <button class="icon-btn" id="btnHelp" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg width="18" height="18"><use href="#i-help"/></svg></button>
       </div>
-      <div class="hd-right"></div>
     </header>
 
-    <!-- THREE PANEL LAYOUT -->
-    <div class="layout">
+    <div class="workspace">
 
-      <!-- ═══ LEFT PANEL ═══ -->
-      <div class="panel panel-left" id="panelLeft">
+      <!-- ═══ LEFT ═══ -->
+      <aside class="panel panel-left" aria-label="Case and layers">
 
-        <!-- Upload MRI Files -->
-        <div class="section">
-          <div class="section-label">Upload MRI Files</div>
-          <div class="upload-list">
-
-            <div class="upload-row" id="urow-flair">
-              <div class="upload-modname">MRI<span class="upload-req">*</span></div>
-              <div class="upload-status" id="ustatus-flair">No file</div>
-              <label class="upload-btn" for="file-flair" title="Upload MRI scan files (.nii / .nii.gz)">
-                <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v7M2 4.5l3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 9.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              </label>
-              <input type="file" id="file-flair" accept=".nii,.nii.gz" multiple class="file-input" onchange="onFileSelect('flair', this)">
-            </div>
-
-            <div class="upload-row" id="urow-t1">
-              <div class="upload-modname">T1</div>
-              <div class="upload-status" id="ustatus-t1">No file</div>
-              <label class="upload-btn" for="file-t1" title="Upload T1 (.nii / .nii.gz)">
-                <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v7M2 4.5l3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 9.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              </label>
-              <input type="file" id="file-t1" accept=".nii,.nii.gz" class="file-input" onchange="onFileSelect('t1', this)">
-            </div>
-
-            <div class="upload-row" id="urow-t1ce">
-              <div class="upload-modname">T1-CE</div>
-              <div class="upload-status" id="ustatus-t1ce">No file</div>
-              <label class="upload-btn" for="file-t1ce" title="Upload T1-CE (.nii / .nii.gz)">
-                <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v7M2 4.5l3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 9.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              </label>
-              <input type="file" id="file-t1ce" accept=".nii,.nii.gz" class="file-input" onchange="onFileSelect('t1ce', this)">
-            </div>
-
-            <div class="upload-row" id="urow-t2">
-              <div class="upload-modname">T2</div>
-              <div class="upload-status" id="ustatus-t2">No file</div>
-              <label class="upload-btn" for="file-t2" title="Upload T2 (.nii / .nii.gz)">
-                <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v7M2 4.5l3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 9.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-              </label>
-              <input type="file" id="file-t2" accept=".nii,.nii.gz" class="file-input" onchange="onFileSelect('t2', this)">
-            </div>
-
+        <section class="section" id="caseSection">
+          <div class="section-head">
+            <h2 class="section-title">Case</h2>
+            <button class="btn btn-ghost btn-sm hidden" id="btnNewCase" type="button">Load another</button>
           </div>
 
-          <!-- Patient ID inferred from filename -->
-          <div class="pt-id-row hidden" id="ptIdDisplay">
-            <span class="pt-id-label">Patient</span>
-            <span class="pt-id-val" id="ptIdVal">—</span>
+          <div id="caseEmpty">
+            <label class="dropzone" id="dropzone" for="fileInput">
+              <svg width="22" height="22" aria-hidden="true"><use href="#i-upload"/></svg>
+              <strong>Choose MRI files</strong>
+              <small>or drop them anywhere in the viewer.<br>FLAIR required · T1, T1-CE, T2 optional</small>
+            </label>
+            <div class="demo-label" id="demoLabel">Or load a demo case</div>
+            <div class="demo-list" id="demoList" aria-labelledby="demoLabel"></div>
           </div>
 
-          <button class="load-btn" id="loadBtn" onclick="loadPatient()" disabled>
-            <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2 5.5h7M5.5 2l3.5 3.5L5.5 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Load Patient
-          </button>
-        </div>
-
-        <!-- Modalities -->
-        <div class="section">
-          <div class="section-label">Modalities</div>
-          <div class="modality-list" id="modalityList">
-            <div class="mod mod-locked" id="mod-flair" onclick="switchModality('flair')">
-              <div class="mod-dot"></div>
-              <div class="mod-info">
-                <div class="mod-name">FLAIR</div>
-                <div class="mod-desc">Fluid-attenuated IR</div>
-              </div>
-              <div class="mod-size" id="modsize-flair">—</div>
+          <div class="case-card hidden" id="caseLoaded">
+            <div>
+              <div class="case-id num" id="caseId">—</div>
             </div>
-            <div class="mod mod-locked" id="mod-t1ce" onclick="switchModality('t1ce')">
-              <div class="mod-dot"></div>
-              <div class="mod-info">
-                <div class="mod-name">T1-CE</div>
-                <div class="mod-desc">Contrast enhanced</div>
-              </div>
-              <div class="mod-size" id="modsize-t1ce">—</div>
-            </div>
-            <div class="mod mod-locked" id="mod-t1" onclick="switchModality('t1')">
-              <div class="mod-dot"></div>
-              <div class="mod-info">
-                <div class="mod-name">T1</div>
-                <div class="mod-desc">T1-weighted</div>
-              </div>
-              <div class="mod-size" id="modsize-t1">—</div>
-            </div>
-            <div class="mod mod-locked" id="mod-t2" onclick="switchModality('t2')">
-              <div class="mod-dot"></div>
-              <div class="mod-info">
-                <div class="mod-name">T2</div>
-                <div class="mod-desc">T2-weighted</div>
-              </div>
-              <div class="mod-size" id="modsize-t2">—</div>
-            </div>
+            <dl class="kv">
+              <dt>Age</dt><dd id="kvAge">—</dd>
+              <dt>Grid</dt><dd class="num" id="kvGrid">—</dd>
+              <dt>Voxel</dt><dd class="num" id="kvVox">—</dd>
+            </dl>
+            <ul class="checklist" id="fileChecklist" aria-label="Loaded files"></ul>
           </div>
-        </div>
 
-        <!-- Segmentation Overlay -->
-        <div class="section">
-          <div class="section-label">Segmentation Overlay</div>
-          <div class="overlay-toggles">
-            <div class="ov-toggle active" id="ov-wt" onclick="toggleOverlay('wt', this)">
-              <div class="ov-swatch" style="background:#3ddc6e"></div>
-              <div class="ov-info">
-                <div class="ov-name">Whole Tumor</div>
-                <div class="ov-sub">Edema (NCR+ED+ET)</div>
-              </div>
-              <div class="ov-vol" id="ov-vol-wt">211,979 mm³</div>
-            </div>
-            <div class="ov-toggle active" id="ov-tc" onclick="toggleOverlay('tc', this)">
-              <div class="ov-swatch" style="background:#f0c040"></div>
-              <div class="ov-info">
-                <div class="ov-name">Tumor Core</div>
-                <div class="ov-sub">NCR + ET regions</div>
-              </div>
-              <div class="ov-vol" id="ov-vol-tc">43,185 mm³</div>
-            </div>
-            <div class="ov-toggle active" id="ov-et" onclick="toggleOverlay('et', this)">
-              <div class="ov-swatch" style="background:#f05540"></div>
-              <div class="ov-info">
-                <div class="ov-name">Enhancing Tumor</div>
-                <div class="ov-sub">Active ET region</div>
-              </div>
-              <div class="ov-vol" id="ov-vol-et">27,742 mm³</div>
-            </div>
+          <input type="file" id="fileInput" class="sr-only" accept=".nii,.nii.gz,.gz" multiple tabindex="-1">
+        </section>
+
+        <section class="section" id="seqSection" aria-labelledby="seqTitle">
+          <div class="section-head"><h2 class="section-title" id="seqTitle">Sequence</h2></div>
+          <div class="seq-list" id="seqList" role="radiogroup" aria-labelledby="seqTitle">
+            <button class="seq" type="button" role="radio" aria-checked="false" data-seq="flair" disabled>
+              <span class="radio"></span><span><b>FLAIR</b><small>Fluid-attenuated IR</small></span><span class="size" data-size="flair"></span>
+            </button>
+            <button class="seq" type="button" role="radio" aria-checked="false" data-seq="t1ce" disabled>
+              <span class="radio"></span><span><b>T1-CE</b><small>Contrast enhanced</small></span><span class="size" data-size="t1ce"></span>
+            </button>
+            <button class="seq" type="button" role="radio" aria-checked="false" data-seq="t1" disabled>
+              <span class="radio"></span><span><b>T1</b><small>T1-weighted</small></span><span class="size" data-size="t1"></span>
+            </button>
+            <button class="seq" type="button" role="radio" aria-checked="false" data-seq="t2" disabled>
+              <span class="radio"></span><span><b>T2</b><small>T2-weighted</small></span><span class="size" data-size="t2"></span>
+            </button>
           </div>
-          <div class="opacity-row">
-            <span class="op-label">Overlay Opacity</span>
-            <input type="range" min="0" max="100" value="60" id="overlayOpacity" oninput="setOverlayOpacity(this.value)">
-            <span class="op-val" id="opVal">60%</span>
+        </section>
+
+        <section class="section" id="segSection" aria-labelledby="segTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="segTitle">Segmentation</h2>
+            <span class="section-aside" id="segSource"></span>
           </div>
-        </div>
-
-        <!-- Run Analysis -->
-        <div class="section">
-          <button class="run-btn" id="runBtn" onclick="runAnalysis()">
-            <svg width="14" height="14" viewBox="0 0 14 14"><polygon points="3,1 13,7 3,13" fill="white"/></svg>
-            Run Analysis
-          </button>
-        </div>
-
-        <!-- Pipeline Steps -->
-        <div class="section">
-          <div class="section-label">Pipeline</div>
-          <div class="pipeline" id="pipeline">
-            <div class="pipe-step" id="ps-0">
-              <div class="ps-icon"><span class="ps-num">1</span></div>
-              <div class="ps-body">
-                <div class="ps-name">Image Preparation</div>
-                <div class="ps-sub">Standardizing MRI scan quality</div>
-              </div>
-              <div class="ps-time" id="pt-0">—</div>
-            </div>
-            <div class="pipe-step" id="ps-1">
-              <div class="ps-icon"><span class="ps-num">2</span></div>
-              <div class="ps-body">
-                <div class="ps-name">Tumor Segmentation</div>
-                <div class="ps-sub">Mapping tumor boundaries in 3D</div>
-              </div>
-              <div class="ps-time" id="pt-1">—</div>
-            </div>
-            <div class="pipe-step" id="ps-2">
-              <div class="ps-icon"><span class="ps-num">3</span></div>
-              <div class="ps-body">
-                <div class="ps-name">Tumor Characterization</div>
-                <div class="ps-sub">Measuring shape, size & tissue signal</div>
-              </div>
-              <div class="ps-time" id="pt-2">—</div>
-            </div>
-            <div class="pipe-step" id="ps-3">
-              <div class="ps-icon"><span class="ps-num">4</span></div>
-              <div class="ps-body">
-                <div class="ps-name">Biomarker Analysis</div>
-                <div class="ps-sub">Identifying key prognostic indicators</div>
-              </div>
-              <div class="ps-time" id="pt-3">—</div>
-            </div>
-            <div class="pipe-step" id="ps-4">
-              <div class="ps-icon"><span class="ps-num">5</span></div>
-              <div class="ps-body">
-                <div class="ps-name">Prognosis Estimation</div>
-                <div class="ps-sub">Estimating patient survival outlook</div>
-              </div>
-              <div class="ps-time" id="pt-4">—</div>
-            </div>
+          <div class="label-list">
+            <button class="label-row" type="button" aria-pressed="true" data-region="wt" disabled>
+              <i class="swatch" style="background:var(--seg-wt)"></i>
+              <span><b>Whole tumor</b><small>Edema + core</small></span>
+              <span class="vol num" id="vol-wt">—</span>
+            </button>
+            <button class="label-row" type="button" aria-pressed="true" data-region="tc" disabled>
+              <i class="swatch" style="background:var(--seg-tc)"></i>
+              <span><b>Tumor core</b><small>Necrotic / non-enhancing</small></span>
+              <span class="vol num" id="vol-tc">—</span>
+            </button>
+            <button class="label-row" type="button" aria-pressed="true" data-region="et" disabled>
+              <i class="swatch" style="background:var(--seg-et)"></i>
+              <span><b>Enhancing tumor</b><small>Active contrast uptake</small></span>
+              <span class="vol num" id="vol-et">—</span>
+            </button>
           </div>
-        </div>
+          <div class="slider-row">
+            <label for="overlayOpacity">Opacity</label>
+            <input type="range" id="overlayOpacity" min="0" max="100" value="60" disabled>
+            <output class="num" id="opVal" for="overlayOpacity">60%</output>
+          </div>
+        </section>
 
-      </div>
+      </aside>
 
-      <!-- ═══ CENTER PANEL ═══ -->
-      <div class="panel panel-center">
-
-        <!-- Viewer Controls Bar -->
+      <!-- ═══ CENTER ═══ -->
+      <main class="panel-center" aria-label="Image viewer">
         <div class="viewer-bar">
-          <div class="view-tabs">
-            <button class="vtab"        id="vt-axial"    onclick="setSliceType('axial',this)">Axial</button>
-            <button class="vtab"        id="vt-coronal"  onclick="setSliceType('coronal',this)">Coronal</button>
-            <button class="vtab"        id="vt-sagittal" onclick="setSliceType('sagittal',this)">Sagittal</button>
-            <button class="vtab"        id="vt-3d"       onclick="setSliceType('render',this)">3D Render</button>
-            <button class="vtab active" id="vt-multi"    onclick="setSliceType('multi',this)">Multi-view</button>
+          <div class="seg-control" role="tablist" aria-label="View layout" id="viewTabs">
+            <button type="button" role="tab" aria-selected="true"  data-view="multi">Multi-view <kbd>1</kbd></button>
+            <button type="button" role="tab" aria-selected="false" data-view="axial">Axial <kbd>2</kbd></button>
+            <button type="button" role="tab" aria-selected="false" data-view="coronal">Coronal <kbd>3</kbd></button>
+            <button type="button" role="tab" aria-selected="false" data-view="sagittal">Sagittal <kbd>4</kbd></button>
+            <button type="button" role="tab" aria-selected="false" data-view="render">3D <kbd>5</kbd></button>
           </div>
-          <div class="viewer-controls">
-            <button class="vc-btn" onclick="resetView()" title="Reset view">
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5A4.5 4.5 0 1 1 6.5 11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M2 3.5V6.5H5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button class="vc-btn" id="btn-crosshair" onclick="toggleCrosshair()" title="Toggle crosshair">
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><line x1="6.5" y1="1" x2="6.5" y2="12" stroke="currentColor" stroke-width="1.2"/><line x1="1" y1="6.5" x2="12" y2="6.5" stroke="currentColor" stroke-width="1.2"/><circle cx="6.5" cy="6.5" r="2" stroke="currentColor" stroke-width="1.2"/></svg>
-            </button>
-            <button class="vc-btn" id="btn-colorbar" onclick="toggleColorbar()" title="Colorbar">
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="4" width="11" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><line x1="4" y1="4" x2="4" y2="9" stroke="currentColor" stroke-width="1"/><line x1="7" y1="4" x2="7" y2="9" stroke="currentColor" stroke-width="1"/></svg>
-            </button>
-            <div class="colormap-select">
-              <select id="colormapSelect" onchange="setColormap(this.value)">
-                <option value="gray">Gray</option>
-                <option value="hot">Hot</option>
-                <option value="cool">Cool</option>
-                <option value="redyell">Red-Yellow</option>
-                <option value="green">Green</option>
-              </select>
+          <div class="viewer-tools">
+            <select class="select" id="colormapSelect" aria-label="Colormap">
+              <option value="gray">Gray</option>
+              <option value="hot">Hot</option>
+              <option value="cool">Cool</option>
+              <option value="redyell">Red–Yellow</option>
+              <option value="green">Green</option>
+            </select>
+            <span class="tool-sep"></span>
+            <button class="icon-btn" id="btnCross" type="button" aria-pressed="true" title="Crosshair (C)" aria-label="Toggle crosshair"><svg width="18" height="18"><use href="#i-cross"/></svg></button>
+            <button class="icon-btn" id="btnColorbar" type="button" aria-pressed="false" title="Colorbar (B)" aria-label="Toggle colorbar"><svg width="18" height="18"><use href="#i-bar"/></svg></button>
+            <button class="icon-btn" id="btnReset" type="button" title="Reset view (R)" aria-label="Reset view"><svg width="18" height="18"><use href="#i-reset"/></svg></button>
+          </div>
+        </div>
+
+        <div class="stage" id="stage">
+          <canvas id="gl" aria-label="MRI viewer canvas"></canvas>
+
+          <div class="stage-badge hidden" id="stageBadge"><b id="badgeCase">—</b><span class="sep"></span><span id="badgeSeq">FLAIR</span></div>
+
+          <div class="empty" id="empty">
+            <div class="empty-card">
+              <svg class="empty-art" aria-hidden="true"><use href="#i-scan"/></svg>
+              <h1>No case loaded</h1>
+              <p>Drop NIfTI MRI volumes here, or pick a demo case to begin the triage workflow.</p>
+              <div class="empty-actions">
+                <button class="btn btn-primary" type="button" id="btnChoose"><svg width="16" height="16"><use href="#i-upload"/></svg>Choose files</button>
+                <button class="btn" type="button" id="btnFirstDemo">Load demo case</button>
+              </div>
+              <div class="hint">.nii or .nii.gz · select all sequences at once — they’re matched by filename</div>
+            </div>
+          </div>
+
+          <div class="busy hidden" id="busy" role="status" aria-live="polite">
+            <div class="busy-card">
+              <svg class="spin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
+              <div class="bar"><i id="busyFill"></i></div>
+              <span id="busyMsg">Loading…</span>
             </div>
           </div>
         </div>
 
-        <!-- NiiVue Canvas -->
-        <div class="niivue-wrap" id="niivueWrap">
-          <canvas id="gl"></canvas>
-        </div>
-
-        <!-- Info Bar -->
-        <div class="info-bar">
-          <div class="ib-item">
-            <span class="ib-key">Voxel</span>
-            <span class="ib-val" id="ib-voxel">—</span>
-          </div>
-          <div class="ib-item">
-            <span class="ib-key">Position</span>
-            <span class="ib-val" id="ib-pos">—</span>
-          </div>
-          <div class="ib-item">
-            <span class="ib-key">Slice</span>
-            <span class="ib-val" id="ib-slice">—</span>
-          </div>
-          <div class="ib-item">
-            <span class="ib-key">Volume</span>
-            <span class="ib-val" id="ib-dims">—</span>
-          </div>
+        <div class="info-bar" aria-label="Cursor readout">
+          <div class="ib"><span class="ib-k">Intensity</span><span class="ib-v" id="ib-voxel">—</span></div>
+          <div class="ib"><span class="ib-k">Position (mm)</span><span class="ib-v" id="ib-pos">—</span></div>
+          <div class="ib"><span class="ib-k">Volume</span><span class="ib-v" id="ib-dims">—</span></div>
           <div class="ib-spacer"></div>
-          <div class="legend-items">
-            <div class="leg"><div class="leg-dot" style="background:#3ddc6e"></div>WT</div>
-            <div class="leg"><div class="leg-dot" style="background:#f0c040"></div>TC</div>
-            <div class="leg"><div class="leg-dot" style="background:#f05540"></div>ET</div>
+          <div class="legend" aria-label="Segmentation legend">
+            <span><i style="background:var(--seg-wt)"></i>Whole tumor</span>
+            <span><i style="background:var(--seg-tc)"></i>Core</span>
+            <span><i style="background:var(--seg-et)"></i>Enhancing</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- ═══ RIGHT ═══ -->
+      <aside class="panel panel-right" aria-label="Analysis results">
+
+        <div class="analysis-run">
+          <button class="btn btn-primary btn-lg btn-block" id="runBtn" type="button" disabled>
+            <svg width="14" height="14"><use href="#i-play"/></svg><span id="runLabel">Run analysis</span>
+          </button>
+          <div class="run-hint" id="runHint">Load a case to enable analysis</div>
+        </div>
+
+        <details class="pipeline" id="pipeline">
+          <summary>
+            <span class="section-title">Pipeline</span>
+            <span style="display:flex;align-items:center"><span class="pipe-total" id="pipeTotal"></span><svg class="chev" width="14" height="14"><use href="#i-chev"/></svg></span>
+          </summary>
+          <ol class="pipe-list">
+            <li class="pipe-step" id="ps-0"><span class="ic">1</span><span><b>Image preparation</b><small>Standardize scan intensity</small></span><span class="t" id="pt-0"></span></li>
+            <li class="pipe-step" id="ps-1"><span class="ic">2</span><span><b>Tumor segmentation</b><small>Map tumor boundaries in 3D</small></span><span class="t" id="pt-1"></span></li>
+            <li class="pipe-step" id="ps-2"><span class="ic">3</span><span><b>Tumor characterization</b><small>Shape, size and tissue signal</small></span><span class="t" id="pt-2"></span></li>
+            <li class="pipe-step" id="ps-3"><span class="ic">4</span><span><b>Biomarker analysis</b><small>Select prognostic indicators</small></span><span class="t" id="pt-3"></span></li>
+            <li class="pipe-step" id="ps-4"><span class="ic">5</span><span><b>Prognosis estimation</b><small>Estimate survival outlook</small></span><span class="t" id="pt-4"></span></li>
+          </ol>
+        </details>
+
+        <div class="section" id="resultsEmpty">
+          <div class="placeholder">
+            <svg width="22" height="22" aria-hidden="true"><use href="#i-scan"/></svg>
+            <span>Triage recommendation, survival outlook and segmentation metrics will appear here.</span>
           </div>
         </div>
 
-      </div>
-
-      <!-- ═══ RIGHT PANEL ═══ -->
-      <div class="panel panel-right" id="panelRight">
-
-        <!-- Triage -->
-        <div class="section" style="padding-bottom:0;border-bottom:none">
-          <div class="section-label">Triage Recommendation</div>
-        </div>
-        <div class="triage-card" id="triageCard">
-          <div class="tc-loading" id="tc-loading"></div>
-          <div class="tc-result hidden" id="tc-result">
-            <div class="tc-eyebrow" id="tc-eyebrow">TRIAGE OUTPUT</div>
-            <div class="tc-verdict" id="tc-verdict">—</div>
-            <div class="tc-message" id="tc-message">—</div>
-            <div class="tc-conf-row">
-              <span class="tc-conf-label">Confidence</span>
-              <span class="tc-conf-val" id="tc-conf-val">—</span>
+        <div id="results" class="hidden" aria-live="polite">
+          <section class="section">
+            <div class="section-head"><h2 class="section-title">Triage recommendation</h2></div>
+            <div class="triage" id="triageCard">
+              <div class="triage-top"><svg width="16" height="16" id="triageIcon"><use href="#i-routine"/></svg><span id="triageLevel">—</span></div>
+              <div class="triage-verdict" id="triageVerdict">—</div>
+              <p class="triage-msg" id="triageMsg">—</p>
+              <div class="meter">
+                <div class="meter-row"><span>Model confidence</span><b id="confVal">—</b></div>
+                <div class="meter-track"><div class="meter-fill" id="confFill"></div></div>
+              </div>
             </div>
-            <div class="tc-conf-bar">
-              <div class="tc-conf-fill" id="tc-conf-fill" style="width:0%"></div>
+          </section>
+
+          <section class="section">
+            <div class="section-head"><h2 class="section-title">Survival outlook</h2><span class="section-aside">Predicted class</span></div>
+            <div class="sv" id="survival">
+              <div class="sv-row sv-short" data-i="0"><div class="sv-name">Short<small>≤300 d</small></div><div class="sv-track"><div class="sv-fill" id="svf-0"><span class="sv-tag"></span></div></div><div class="sv-pct num" id="svp-0">—</div></div>
+              <div class="sv-row sv-mid"   data-i="1"><div class="sv-name">Mid<small>301–450 d</small></div><div class="sv-track"><div class="sv-fill" id="svf-1"><span class="sv-tag"></span></div></div><div class="sv-pct num" id="svp-1">—</div></div>
+              <div class="sv-row sv-long"  data-i="2"><div class="sv-name">Long<small>&gt;450 d</small></div><div class="sv-track"><div class="sv-fill" id="svf-2"><span class="sv-tag"></span></div></div><div class="sv-pct num" id="svp-2">—</div></div>
             </div>
-          </div>
+            <div class="record hidden" id="record">
+              <span class="k">Dataset record</span>
+              <div class="v" id="recordBody"></div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head"><h2 class="section-title">Segmentation metrics</h2></div>
+            <div class="metrics">
+              <div class="metric"><div class="metric-h"><i class="swatch" style="background:var(--seg-wt)"></i>WT</div><div class="metric-v" id="dv-wt">—</div><div class="metric-s">Dice</div></div>
+              <div class="metric"><div class="metric-h"><i class="swatch" style="background:var(--seg-tc)"></i>TC</div><div class="metric-v" id="dv-tc">—</div><div class="metric-s">Dice</div></div>
+              <div class="metric"><div class="metric-h"><i class="swatch" style="background:var(--seg-et)"></i>ET</div><div class="metric-v" id="dv-et">—</div><div class="metric-s">Dice</div></div>
+            </div>
+            <p class="footnote" id="metricsNote">Demo mode: model output is simulated from the loaded reference annotation, so Dice reflects the published error profile rather than a live inference run. HD95 (WT / TC / ET): 5.70 / 4.99 / 4.81 mm, as reported in the source paper.</p>
+          </section>
+
+          <section class="section results-actions">
+            <button class="btn btn-block" id="exportBtn" type="button"><svg width="16" height="16"><use href="#i-print"/></svg>Export report</button>
+          </section>
         </div>
 
-        <!-- Survival Prediction -->
-        <div class="section" style="padding-bottom:6px">
-          <div class="section-label">Survival Prediction</div>
-        </div>
-        <div class="survival-bars" id="survivalBars">
-          <div class="sv-row">
-            <div class="sv-label">SHORT<div class="sv-range">≤300 days</div></div>
-            <div class="sv-track"><div class="sv-fill sv-short" id="svf-short" style="width:0%"><span class="sv-tag" id="svt-short"></span></div></div>
-            <div class="sv-pct" id="svp-short">—</div>
-          </div>
-          <div class="sv-row">
-            <div class="sv-label">MID<div class="sv-range">301–450d</div></div>
-            <div class="sv-track"><div class="sv-fill sv-mid" id="svf-mid" style="width:0%"><span class="sv-tag" id="svt-mid"></span></div></div>
-            <div class="sv-pct" id="svp-mid">—</div>
-          </div>
-          <div class="sv-row">
-            <div class="sv-label">LONG<div class="sv-range">&gt;450 days</div></div>
-            <div class="sv-track"><div class="sv-fill sv-long" id="svf-long" style="width:0%"><span class="sv-tag" id="svt-long"></span></div></div>
-            <div class="sv-pct" id="svp-long">—</div>
-          </div>
+        <div class="grow"></div>
+
+        <div class="disclaimer" role="note">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-warn"/></svg>
+          <div><b>Decision-support prototype.</b> Not a medical device and not a diagnosis. Every output requires review by a qualified clinician before any clinical action.</div>
         </div>
 
-        <!-- Patient Record — actual outcome (shown when patient is in BraTS database) -->
-        <div class="sv-actual hidden" id="svActual">
-          <span class="sv-actual-label">Patient Record</span>
-          <div class="sv-actual-content" id="svActualContent">—</div>
-        </div>
-
-        <!-- Dice Scores -->
-        <div class="section" style="padding-bottom:6px">
-          <div class="section-label">Segmentation Metrics</div>
-        </div>
-        <div class="dice-grid">
-          <div class="dice-card">
-            <div class="dice-region" style="color:var(--grn)">WT</div>
-            <div class="dice-val wt" id="dv-wt">—</div>
-            <div class="dice-label">Dice Score</div>
-            <div class="dice-bar"><div class="dice-fill df-wt" id="df-wt" style="width:0%"></div></div>
-          </div>
-          <div class="dice-card">
-            <div class="dice-region" style="color:var(--yel)">TC</div>
-            <div class="dice-val tc" id="dv-tc">—</div>
-            <div class="dice-label">Dice Score</div>
-            <div class="dice-bar"><div class="dice-fill df-tc" id="df-tc" style="width:0%"></div></div>
-          </div>
-          <div class="dice-card">
-            <div class="dice-region" style="color:var(--red)">ET</div>
-            <div class="dice-val et" id="dv-et">—</div>
-            <div class="dice-label">Dice Score</div>
-            <div class="dice-bar"><div class="dice-fill df-et" id="df-et" style="width:0%"></div></div>
-          </div>
-        </div>
-        <div class="hausdorff-row">
-          <div class="hd95-item"><span class="hd95-key">HD95 WT</span><span class="hd95-val" id="hd-wt">—</span></div>
-          <div class="hd95-item"><span class="hd95-key">HD95 TC</span><span class="hd95-val" id="hd-tc">—</span></div>
-          <div class="hd95-item"><span class="hd95-key">HD95 ET</span><span class="hd95-val" id="hd-et">—</span></div>
-        </div>
-
-        <!-- Disclaimer -->
-        <div class="disclaimer">
-          <div class="disc-title">⚠ Clinical Disclaimer</div>
-          <div class="disc-body">Triage support tool only. Does not replace specialist diagnosis. All outputs require review by a qualified physician before clinical action.</div>
-        </div>
-
-      </div>
+      </aside>
     </div>
   </div>
 
-  <!-- Scripts -->
-  <script type="module">
-    import { Niivue, NVImage } from "https://unpkg.com/@niivue/niivue@0.57.0/dist/index.js"
-    window.NiivueLib = { Niivue, NVImage }
-  </script>
-  <script src="js/pipeline.js?v=7"></script>
-  <script src="js/ui.js?v=8"></script>
-  <script src="js/viewer.js?v=7"></script>
-  <script src="js/main.js?v=10"></script>
+  <!-- Shortcuts -->
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dlg-head"><span id="helpTitle">Keyboard shortcuts</span><button class="icon-btn" type="button" id="helpClose" aria-label="Close"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-body">
+      <div class="sc"><span>Switch view</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd></span></div>
+      <div class="sc"><span>Switch sequence</span><span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>T</kbd></span></div>
+      <div class="sc"><span>Run analysis</span><span><kbd>Enter</kbd></span></div>
+      <div class="sc"><span>Toggle crosshair</span><span><kbd>C</kbd></span></div>
+      <div class="sc"><span>Toggle colorbar</span><span><kbd>B</kbd></span></div>
+      <div class="sc"><span>Reset view</span><span><kbd>R</kbd></span></div>
+      <div class="sc"><span>Fullscreen</span><span><kbd>F</kbd></span></div>
+      <div class="sc"><span>Load another case</span><span><kbd>N</kbd></span></div>
+    </div>
+  </dialog>
 
+  <div id="toasts" aria-live="polite"></div>
+  <div id="printReport" aria-hidden="true"></div>
+
+  <script type="module">
+    import { Niivue } from "./vendor/niivue/niivue.esm.js"
+    window.NiivueLib = { Niivue }
+  </script>
+  <script src="js/survival-data.js?v=1"></script>
+  <script src="js/pipeline.js?v=7"></script>
+  <script src="js/ui.js?v=9"></script>
+  <script src="js/viewer.js?v=8"></script>
+  <script src="js/main.js?v=11"></script>
 </body>
 </html>

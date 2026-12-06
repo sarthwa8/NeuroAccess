@@ -1,0 +1,8 @@
+{
+  "cases": [
+    { "id": "BraTS20_Training_001", "label": "Patient A" },
+    { "id": "BraTS20_Training_014", "label": "Patient B" },
+    { "id": "BraTS20_Training_004", "label": "Patient C" }
+  ],
+  "sequences": ["flair", "t1ce", "t1", "t2"]
+}

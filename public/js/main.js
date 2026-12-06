@@ -1,453 +1,497 @@
 // ══════════════════════════════════════════════
-// main.js — NeuroAccess App Entry Point
-// Init sequence, event wiring, run analysis
+// main.js — NeuroAccess controller
+// App state, file handling, analysis run, keyboard, export.
+// Depends on: survival-data.js, pipeline.js, ui.js, viewer.js
 // ══════════════════════════════════════════════
 
-// ──────────────────────────────────────────────
-// BraTS 2020 survival ground truth lookup
-// Format: 'BraTS20_Training_NNN': [age, days]
-// Source: MICCAI BraTS 2020 survival_info.csv
-// ──────────────────────────────────────────────
-const SURVIVAL_DATA = {
-  'BraTS20_Training_001':[60.463,289],'BraTS20_Training_002':[52.263,616],'BraTS20_Training_003':[54.301,464],
-  'BraTS20_Training_004':[39.068,788],'BraTS20_Training_005':[68.493,465],'BraTS20_Training_006':[67.126,269],
-  'BraTS20_Training_007':[69.912,503],'BraTS20_Training_008':[68.285,1278],'BraTS20_Training_009':[56.419,1155],
-  'BraTS20_Training_010':[48.367,515],'BraTS20_Training_011':[60.942,421],'BraTS20_Training_012':[65.899,495],
-  'BraTS20_Training_013':[59.693,698],'BraTS20_Training_014':[51.734,359],'BraTS20_Training_015':[62.614,169],
-  'BraTS20_Training_016':[55.759,368],'BraTS20_Training_017':[58.258,439],'BraTS20_Training_018':[61.605,486],
-  'BraTS20_Training_019':[68.049,287],'BraTS20_Training_020':[60.581,55], 'BraTS20_Training_021':[56.921,576],
-  'BraTS20_Training_022':[44.162,350],'BraTS20_Training_023':[67.833,332],'BraTS20_Training_024':[46.666,331],
-  'BraTS20_Training_025':[62.704,23], 'BraTS20_Training_026':[45.548,203],'BraTS20_Training_027':[60.063,336],
-  'BraTS20_Training_028':[76.367,106],'BraTS20_Training_029':[73.036,32], 'BraTS20_Training_030':[53.605,466],
-  'BraTS20_Training_031':[66.074,170],'BraTS20_Training_032':[63.192,488],'BraTS20_Training_033':[67.860,473],
-  'BraTS20_Training_034':[46.452,1283],'BraTS20_Training_035':[69.992,33],'BraTS20_Training_036':[71.370,89],
-  'BraTS20_Training_037':[75.978,172],'BraTS20_Training_038':[72.879,30], 'BraTS20_Training_039':[53.362,84],
-  'BraTS20_Training_040':[57.718,229],'BraTS20_Training_041':[63.345,286],'BraTS20_Training_042':[75.312,726],
-  'BraTS20_Training_043':[44.416,495],'BraTS20_Training_044':[54.825,871],'BraTS20_Training_045':[63.764,210],
-  'BraTS20_Training_046':[46.814,318],'BraTS20_Training_047':[57.710,208],'BraTS20_Training_048':[46.570,660],
-  'BraTS20_Training_049':[77.337,522],'BraTS20_Training_050':[39.488,407],'BraTS20_Training_051':[52.348,265],
-  'BraTS20_Training_052':[81.285,85], 'BraTS20_Training_053':[54.751,597],'BraTS20_Training_054':[68.359,239],
-  'BraTS20_Training_055':[66.510,610],'BraTS20_Training_056':[71.126,208],'BraTS20_Training_057':[69.178,355],
-  'BraTS20_Training_058':[68.726,152],'BraTS20_Training_059':[51.589,385],'BraTS20_Training_060':[62.159,453],
-  'BraTS20_Training_061':[36.784,1592],'BraTS20_Training_062':[68.504,376],'BraTS20_Training_063':[60.816,1337],
-  'BraTS20_Training_064':[70.252,12], 'BraTS20_Training_065':[63.359,579],'BraTS20_Training_066':[45.244,614],
-  'BraTS20_Training_067':[72.293,387],'BraTS20_Training_068':[55.532,180],'BraTS20_Training_069':[52.764,139],
-  'BraTS20_Training_070':[46.551,375],'BraTS20_Training_071':[27.811,1767],'BraTS20_Training_072':[74.630,168],
-  'BraTS20_Training_073':[66.934,438],'BraTS20_Training_074':[85.762,345],'BraTS20_Training_075':[56.301,394],
-  'BraTS20_Training_076':[66.282,114],'BraTS20_Training_077':[79.211,191],'BraTS20_Training_078':[74.836,50],
-  'BraTS20_Training_079':[65.921,387],'BraTS20_Training_080':[63.781,58], 'BraTS20_Training_081':[49.874,734],
-  'BraTS20_Training_082':[46.258,448],'BraTS20_Training_083':[54.915,401],'BraTS20_Training_084':[61.622,361],
-  'BraTS20_Training_085':[70.652,996],'BraTS20_Training_086':[55.595,510],'BraTS20_Training_087':[73.827,1020],
-  'BraTS20_Training_088':[62.030,436],'BraTS20_Training_089':[50.808,296],'BraTS20_Training_090':[54.140,278],
-  'BraTS20_Training_091':[70.860,146],'BraTS20_Training_092':[70.592,200],'BraTS20_Training_093':[60.699,1527],
-  'BraTS20_Training_094':[48.773,1178],'BraTS20_Training_095':[67.170,353],'BraTS20_Training_096':[80.510,56],
-  'BraTS20_Training_097':[86.274,21], 'BraTS20_Training_098':[50.063,1227],'BraTS20_Training_099':[52.879,182],
-  'BraTS20_Training_100':[83.649,277],'BraTS20_Training_101':[65.115,155],'BraTS20_Training_102':[65.937,1148],
-  'BraTS20_Training_103':[85.942,78], 'BraTS20_Training_104':[70.803,580],'BraTS20_Training_105':[61.858,1145],
-  'BraTS20_Training_106':[82.932,77], 'BraTS20_Training_107':[60.019,427],'BraTS20_Training_108':[82.419,409],
-  'BraTS20_Training_109':[60.414,112],'BraTS20_Training_110':[57.068,412],'BraTS20_Training_111':[58.030,334],
-  'BraTS20_Training_112':[86.652,74], 'BraTS20_Training_113':[70.622,684],'BraTS20_Training_114':[57.233,613],
-  'BraTS20_Training_115':[78.140,142],'BraTS20_Training_116':[50.899,538],'BraTS20_Training_117':[65.381,416],
-  'BraTS20_Training_118':[73.674,240],'BraTS20_Training_119':[45.575,524],'BraTS20_Training_120':[54.477,319],
-  'BraTS20_Training_121':[63.638,730],'BraTS20_Training_122':[69.003,336],'BraTS20_Training_123':[69.403,342],
-  'BraTS20_Training_124':[64.203,503],'BraTS20_Training_125':[66.403,688],'BraTS20_Training_126':[49.641,1410],
-  'BraTS20_Training_127':[64.808,374],'BraTS20_Training_128':[81.825,117],'BraTS20_Training_129':[67.677,692],
-  'BraTS20_Training_145':[68.020,120],'BraTS20_Training_147':[29.120,150],'BraTS20_Training_151':[56.000,300],
-  'BraTS20_Training_152':[31.000,630],'BraTS20_Training_153':[67.000,330],'BraTS20_Training_154':[51.000,728],
-  'BraTS20_Training_157':[60.000,540],'BraTS20_Training_158':[56.208,558],'BraTS20_Training_159':[61.526,322],
-  'BraTS20_Training_160':[18.975,630],'BraTS20_Training_161':[33.888,370],'BraTS20_Training_162':[54.986,86],
-  'BraTS20_Training_163':[60.729,430],'BraTS20_Training_164':[74.145,110],'BraTS20_Training_165':[61.416,209],
-  'BraTS20_Training_166':[78.792,448],'BraTS20_Training_167':[44.449,199],'BraTS20_Training_168':[68.759,291],
-  'BraTS20_Training_169':[50.082,600],'BraTS20_Training_170':[57.973,804],'BraTS20_Training_173':[63.575,634],
-  'BraTS20_Training_174':[63.805,1561],'BraTS20_Training_175':[45.926,268],'BraTS20_Training_177':[42.904,822],
-  'BraTS20_Training_178':[54.474,355],'BraTS20_Training_179':[51.115,1489],'BraTS20_Training_180':[81.112,82],
-  'BraTS20_Training_181':[84.844,187],'BraTS20_Training_182':[54.279,394],'BraTS20_Training_183':[63.762,812],
-  'BraTS20_Training_184':[43.112,737],'BraTS20_Training_185':[40.353,362],'BraTS20_Training_186':[81.211,67],
-  'BraTS20_Training_187':[53.866,71], 'BraTS20_Training_188':[74.836,262],'BraTS20_Training_189':[54.844,424],
-  'BraTS20_Training_190':[73.578,329],'BraTS20_Training_191':[47.321,104],'BraTS20_Training_192':[47.973,1731],
-  'BraTS20_Training_194':[64.378,127],'BraTS20_Training_195':[64.247,616],'BraTS20_Training_196':[76.614,111],
-  'BraTS20_Training_199':[69.364,828],'BraTS20_Training_201':[62.562,317],'BraTS20_Training_203':[46.677,405],
-  'BraTS20_Training_204':[57.362,621],'BraTS20_Training_206':[61.022,175],'BraTS20_Training_210':[54.967,357],
-  'BraTS20_Training_214':[30.408,747],'BraTS20_Training_215':[60.000,946],'BraTS20_Training_216':[59.584,103],
-  'BraTS20_Training_217':[76.425,468],'BraTS20_Training_218':[71.874,82], 'BraTS20_Training_219':[59.282,467],
-  'BraTS20_Training_220':[69.326,425],'BraTS20_Training_221':[60.427,22], 'BraTS20_Training_222':[63.762,382],
-  'BraTS20_Training_223':[48.825,1282],'BraTS20_Training_224':[70.592,327],'BraTS20_Training_225':[61.408,635],
-  'BraTS20_Training_226':[36.852,448],'BraTS20_Training_227':[52.679,296],'BraTS20_Training_228':[75.263,626],
-  'BraTS20_Training_229':[56.400,372],'BraTS20_Training_230':[75.962,121],'BraTS20_Training_231':[75.973,476],
-  'BraTS20_Training_233':[46.953,333],'BraTS20_Training_235':[59.255,30], 'BraTS20_Training_236':[70.367,232],
-  'BraTS20_Training_238':[61.167,434],'BraTS20_Training_239':[69.266,99], 'BraTS20_Training_240':[51.756,5],
-  'BraTS20_Training_241':[74.521,213],'BraTS20_Training_242':[76.699,244],'BraTS20_Training_246':[50.501,1458],
-  'BraTS20_Training_247':[66.627,77], 'BraTS20_Training_249':[57.362,508],'BraTS20_Training_250':[78.745,82],
-  'BraTS20_Training_251':[57.345,346],'BraTS20_Training_252':[63.899,519],'BraTS20_Training_253':[64.860,254],
-  'BraTS20_Training_254':[66.479,147],'BraTS20_Training_255':[74.907,153],
-  'BraTS20_Training_337':[57.000,1076],'BraTS20_Training_338':[61.000,80], 'BraTS20_Training_339':[59.000,250],
-  'BraTS20_Training_340':[36.000,903],'BraTS20_Training_341':[67.000,615],'BraTS20_Training_342':[66.000,105],
-  'BraTS20_Training_345':[57.000,1293],'BraTS20_Training_346':[73.000,260],'BraTS20_Training_347':[64.000,1096],
-  'BraTS20_Training_348':[59.000,759],'BraTS20_Training_351':[73.000,351],'BraTS20_Training_353':[61.000,544],
-  'BraTS20_Training_354':[64.000,311],'BraTS20_Training_355':[67.000,880],'BraTS20_Training_356':[64.000,184],
-  'BraTS20_Training_357':[59.000,197],'BraTS20_Training_358':[61.000,300],'BraTS20_Training_359':[51.000,456],
-  'BraTS20_Training_360':[50.000,540],'BraTS20_Training_363':[57.000,62], 'BraTS20_Training_366':[72.000,633],
-  'BraTS20_Training_367':[60.000,437],'BraTS20_Training_368':[49.000,442],'BraTS20_Training_369':[50.000,145]
-}
+(() => {
+  const { UI, Viewer, fileToSource, pipeline: { runPipeline } } = window.NeuroAccess
+  const $ = window.$
 
-// Returns {idx, label, color} for a survival day count
-function getSurvivalClass(days) {
-  if (days <= 300) return { idx: 0, label: 'SHORT', color: 'var(--red)' }
-  if (days <= 450) return { idx: 1, label: 'MID',   color: 'var(--yel)' }
-  return                  { idx: 2, label: 'LONG',  color: 'var(--grn)' }
-}
+  const SEQS = ['flair', 't1ce', 't1', 't2']
+  const SEQ_LABEL = { flair: 'FLAIR', t1ce: 'T1-CE', t1: 'T1', t2: 'T2' }
+  const COHORT_MEDIAN_AGE = 62
+  const delay = (ms) => new Promise(r => setTimeout(r, ms))
 
-// Currently loaded patient's ground-truth record (null if unknown)
-window._patientData = null
-
-;(async function init() {
-
-  const { UI, Viewer } = window.NeuroAccess
-
-  // ──────────────────────────────────────────
-  // Boot sequence — just init NiiVue, no files
-  // ──────────────────────────────────────────
-  UI.splash.setProgress(5, 'Loading NiiVue renderer...')
-
-  await waitForNiivue()
-
-  UI.splash.setProgress(55, 'Initializing 3D viewer...')
-  await Viewer.init()
-
-  UI.splash.setProgress(96, 'Configuring interface...')
-  await delay(200)
-
-  UI.splash.setProgress(100, 'Ready')
-  await delay(300)
-
-  UI.splash.hide()
-
-})()
-
-
-// ──────────────────────────────────────────
-// Wait for NiiVue ESM to load
-// ──────────────────────────────────────────
-function waitForNiivue() {
-  return new Promise(resolve => {
-    const check = () => {
-      if (window.NiivueLib && window.NiivueLib.Niivue) {
-        resolve()
-      } else {
-        setTimeout(check, 50)
-      }
-    }
-    check()
-  })
-}
-
-function delay(ms) { return new Promise(r => setTimeout(r, ms)) }
-
-
-// ══════════════════════════════════════════════
-// FILE UPLOAD HANDLERS
-// ══════════════════════════════════════════════
-
-// Stores selected File objects keyed by modality name
-window._uploadedFiles = {}
-
-window.onFileSelect = async function(modality, input) {
-  const files = Array.from(input.files)
-  if (!files.length) return
-
-  if (modality === 'flair') {
-    // Accept multiple files — auto-detect FLAIR vs seg by filename suffix
-    let flairFile = null
-    for (const file of files) {
-      const lower = file.name.toLowerCase().replace(/\.nii(\.gz)?$/, '')
-      if (lower.endsWith('seg') || lower.endsWith('mask')) {
-        window._uploadedFiles['seg'] = file
-      } else {
-        window._uploadedFiles['flair'] = file
-        flairFile = file
-      }
-    }
-
-    // If only one file selected and it's not seg, treat as FLAIR
-    if (!flairFile && files.length === 1) {
-      window._uploadedFiles['flair'] = files[0]
-      flairFile = files[0]
-    }
-
-    if (flairFile) {
-      const statusEl = document.getElementById('ustatus-flair')
-      const rowEl    = document.getElementById('urow-flair')
-      const name = flairFile.name.length > 20 ? '\u2026' + flairFile.name.slice(-18) : flairFile.name
-      if (statusEl) { statusEl.textContent = name; statusEl.classList.add('loaded') }
-      if (rowEl) rowEl.classList.add('has-file')
-
-      // Extract patient ID and look up ground-truth record
-      let id = flairFile.name
-      id = id.replace(/\.nii\.gz$/i, '').replace(/\.nii$/i, '')
-      id = id.replace(/[_-]?(flair|t1ce|t1|t2|seg)$/i, '')
-      const display = document.getElementById('ptIdDisplay')
-      const val     = document.getElementById('ptIdVal')
-      if (display && val) { val.textContent = id; display.classList.remove('hidden') }
-      const record = SURVIVAL_DATA[id]
-      window._patientData = record ? { id, age: record[0], days: record[1] } : null
-
-      // Auto-fetch matching seg from public/data/ — use server URL directly (NiiVue handles .nii reliably)
-      delete window._uploadedFiles['seg']
-      delete window._uploadedFiles['segServerUrl']
-      for (const ext of ['nii', 'nii.gz']) {
-        try {
-          const r = await fetch(`data/${id}_seg.${ext}`)
-          if (r.ok) {
-            window._uploadedFiles['segServerUrl'] = `data/${id}_seg.${ext}`
-            break
-          }
-        } catch (_) {}
-      }
-    }
-
-  } else {
-    const file = files[0]
-    window._uploadedFiles[modality] = file
-    const statusEl = document.getElementById('ustatus-' + modality)
-    const rowEl    = document.getElementById('urow-' + modality)
-    const name = file.name.length > 20 ? '\u2026' + file.name.slice(-18) : file.name
-    if (statusEl) { statusEl.textContent = name; statusEl.classList.add('loaded') }
-    if (rowEl) rowEl.classList.add('has-file')
+  // ── App state ────────────────────────────────
+  const S = {
+    case: null,       // { id, sources, hasSeg, segOrigin }
+    patient: null,    // { id, age, days } from survival-data.js, if known
+    result: null,
+    loading: false,
+    running: false,
+    demos: [],        // available demo cases
   }
 
-  // Enable Load button once FLAIR is present
-  const loadBtn = document.getElementById('loadBtn')
-  if (loadBtn) loadBtn.disabled = !window._uploadedFiles['flair']
-}
-
-
-// ══════════════════════════════════════════════
-// LOAD PATIENT
-// Reads uploaded files → loads into NiiVue viewer
-// ══════════════════════════════════════════════
-window.loadPatient = async function() {
-  const { UI, Viewer } = window.NeuroAccess
-  const files = window._uploadedFiles
-
-  if (!files.flair) {
-    alert('FLAIR file is required. Please upload a FLAIR .nii.gz file.')
-    return
+  // ══════════════════════════════════════════════
+  // BOOT
+  // ══════════════════════════════════════════════
+  async function boot() {
+    try {
+      UI.splash.setProgress(15, 'Loading renderer…')
+      await waitFor(() => window.NiivueLib && window.NiivueLib.Niivue, 15000)
+      UI.splash.setProgress(60, 'Initializing 3D viewer…')
+      await Viewer.init()
+      Viewer.onCursor = ({ mm, value }) => UI.readout.cursor(mm, value)
+      UI.splash.setProgress(90, 'Checking demo cases…')
+      await discoverDemos()
+      UI.splash.setProgress(100, 'Ready')
+      wire()
+      setStage('empty')
+      await delay(120)
+      UI.splash.hide()
+      // Deep link from the landing page: /app.html?demo=1
+      if (new URLSearchParams(location.search).has('demo') && S.demos[0]) loadDemo(S.demos[0].id)
+    } catch (err) {
+      console.error('Boot failed:', err)
+      $('splashStep').textContent = 'Could not start the viewer — WebGL2 is required. Try Chrome, Edge or Safari.'
+    }
   }
 
-  const loadBtn = document.getElementById('loadBtn')
-  if (loadBtn) {
-    loadBtn.disabled = true
-    loadBtn.classList.remove('done')
-    loadBtn.innerHTML = `
-      <svg class="spin" width="11" height="11" viewBox="0 0 11 11" fill="none">
-        <path d="M5.5 1.5a4 4 0 1 1-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-      </svg>
-      Loading...`
+  function waitFor(test, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const t0 = performance.now()
+      const tick = () => {
+        if (test()) return resolve()
+        if (performance.now() - t0 > timeoutMs) return reject(new Error('timeout'))
+        setTimeout(tick, 40)
+      }
+      tick()
+    })
   }
 
-  try {
-    const loaded = await Viewer.loadFromFiles(files, (pct, msg) => {
-      if (loadBtn) loadBtn.innerHTML = `<span style="opacity:.7">${msg}</span>`
+  // ══════════════════════════════════════════════
+  // STAGE → UI
+  // ══════════════════════════════════════════════
+  function setStage(stage) {
+    const loaded = !!S.case
+    $('empty').classList.toggle('hidden', loaded)
+    $('stageBadge').classList.toggle('hidden', !loaded)
+    $('caseEmpty').classList.toggle('hidden', loaded)
+    $('caseLoaded').classList.toggle('hidden', !loaded)
+    $('btnNewCase').classList.toggle('hidden', !loaded)
+
+    // Controls that only make sense with a case
+    document.querySelectorAll('.seq').forEach(b => { b.disabled = !loaded || !S.case.sources[b.dataset.seq] })
+    document.querySelectorAll('.label-row').forEach(b => { b.disabled = !(loaded && S.case.hasSeg) })
+    $('overlayOpacity').disabled = !(loaded && S.case.hasSeg)
+
+    if (stage === 'empty')     { UI.stepper.set('load');    UI.run.set('disabled', 'Load a case to enable analysis') }
+    else if (stage === 'ready') {
+      UI.stepper.set('review')
+      if (S.case.hasSeg) UI.run.set('ready', 'Press Enter or click to analyze · uses the FLAIR volume')
+      else UI.run.set('blocked', 'No segmentation mask found for this case — analysis needs one (…_seg.nii)')
+    }
+    else if (stage === 'running') { UI.stepper.set('analyze'); UI.run.set('running', 'Running pipeline…') }
+    else if (stage === 'done')    { UI.stepper.set('complete'); UI.run.set('rerun', 'Analysis complete') }
+  }
+
+  // ══════════════════════════════════════════════
+  // FILES → CASE
+  // ══════════════════════════════════════════════
+  // Match modality by trailing token in the file name (BraTS convention)
+  function modalityOf(name) {
+    const base = name.toLowerCase().replace(/\.nii(\.gz)?$|\.gz$/, '')
+    const m = base.match(/(?:^|[_\-.])(flair|t1ce|t1c|t1gd|t1|t2|seg|mask)$/)
+    if (!m) return null
+    const k = m[1]
+    if (k === 't1c' || k === 't1gd') return 't1ce'
+    if (k === 'mask') return 'seg'
+    return k
+  }
+
+  function patientIdOf(name) {
+    return name.replace(/\.nii(\.gz)?$|\.gz$/i, '').replace(/[_\-.]?(flair|t1ce|t1c|t1gd|t1|t2|seg|mask)$/i, '')
+  }
+
+  // Resolve a URL if it exists on the server (HEAD, guarding against SPA html fallbacks)
+  async function probe(url) {
+    try {
+      const r = await fetch(url, { method: 'HEAD' })
+      if (!r.ok || (r.headers.get('content-type') || '').includes('text/html')) return null
+      return { size: Number(r.headers.get('content-length')) || 0 }
+    } catch (_) { return null }
+  }
+
+  async function discoverDemos() {
+    try {
+      const manifest = await (await fetch('data/cases.json')).json()
+      const found = await Promise.all(manifest.cases.map(async (c) => {
+        const flair = await probe(`data/cases/${c.id}/${c.id}_flair.nii`)
+        const seg = await probe(`data/${c.id}_seg.nii`)
+        return flair && seg ? c : null
+      }))
+      S.demos = found.filter(Boolean)
+    } catch (_) { S.demos = [] }
+
+    const list = $('demoList')
+    list.innerHTML = ''
+    for (const c of S.demos) {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'demo-btn'; b.dataset.demo = c.id
+      b.innerHTML = '<b></b><span></span>'
+      b.firstChild.textContent = c.label
+      b.lastChild.textContent = '#' + c.id.slice(-3)
+      list.appendChild(b)
+    }
+    const has = S.demos.length > 0
+    $('demoLabel').classList.toggle('hidden', !has)
+    list.classList.toggle('hidden', !has)
+    $('btnFirstDemo').classList.toggle('hidden', !has)
+  }
+
+  async function loadDemo(id) {
+    const sources = {}
+    await Promise.all(SEQS.map(async (m) => {
+      const url = `data/cases/${id}/${id}_${m}.nii`
+      const p = await probe(url)
+      if (p) sources[m] = { url, name: `${id}_${m}.nii`, size: p.size }
+    }))
+    const segUrl = `data/${id}_seg.nii`
+    const sp = await probe(segUrl)
+    if (sp) sources.seg = { url: segUrl, name: `${id}_seg.nii`, size: sp.size, origin: 'dataset' }
+    await openCase(id, sources)
+  }
+
+  async function loadFiles(fileList) {
+    const files = Array.from(fileList).filter(f => /\.(nii|gz)$/i.test(f.name))
+    if (!files.length) return UI.toast('Please choose NIfTI files (.nii or .nii.gz).', 'warn')
+
+    // Classify by name; a lone unlabeled file is assumed to be FLAIR
+    const picked = {}
+    for (const f of files) { const m = modalityOf(f.name); if (m) picked[m] = f }
+    if (!picked.flair && files.length === 1 && !modalityOf(files[0].name)) picked.flair = files[0]
+    if (!picked.flair) {
+      return UI.toast('No FLAIR volume found. Name files like BraTS20_Training_001_flair.nii.', 'error', 6000)
+    }
+
+    const id = patientIdOf(picked.flair.name)
+    UI.busy.show('Preparing files…', 8)
+    S.loading = true
+    try {
+      const sources = {}
+      await Promise.all(Object.entries(picked).map(async ([m, f]) => {
+        sources[m] = await fileToSource(f)
+        if (m === 'seg') sources.seg.origin = 'uploaded'
+      }))
+      // Fall back to a matching mask bundled with the app (data/<id>_seg.nii)
+      if (!sources.seg) {
+        const url = `data/${id}_seg.nii`
+        const p = await probe(url)
+        if (p) sources.seg = { url, name: `${id}_seg.nii`, size: p.size, origin: 'dataset' }
+      }
+      await openCase(id, sources, true)
+    } catch (err) {
+      console.error(err)
+      UI.busy.hide(); S.loading = false
+      UI.toast(err.message || 'Could not read those files.', 'error', 6000)
+    }
+  }
+
+  async function openCase(id, sources, busyAlreadyShown = false) {
+    if (!sources.flair) { UI.toast('This case has no FLAIR volume.', 'error'); return }
+    S.loading = true
+    if (!busyAlreadyShown) UI.busy.show('Loading case…', 8)
+    resetResults()
+    try {
+      await Viewer.loadCase(sources, (pct, msg) => UI.busy.update(msg, pct))
+    } catch (err) {
+      console.error('Load failed:', err)
+      UI.busy.hide(); S.loading = false
+      UI.toast('The viewer could not parse those volumes. Check the files are valid NIfTI.', 'error', 6000)
+      return
+    }
+
+    const rec = SURVIVAL_DATA[id]
+    S.patient = rec ? { id, age: rec[0], days: rec[1] } : null
+    S.case = { id, sources, hasSeg: Viewer.hasSeg, segOrigin: sources.seg ? sources.seg.origin : null }
+    S.loading = false
+
+    renderCase()
+    setView('multi')
+    UI.busy.hide()
+    setStage('ready')
+
+    if (!S.case.hasSeg) UI.toast('Loaded without a segmentation mask. You can review the scan, but analysis is disabled.', 'warn', 6500)
+    else if (!sources.seg.origin || sources.seg.origin === 'dataset') { /* normal path */ }
+  }
+
+  function renderCase() {
+    const { id, sources, hasSeg, segOrigin } = S.case
+    $('caseId').textContent = id
+    $('badgeCase').textContent = id.replace('BraTS20_Training_', '#')
+    $('kvAge').textContent = S.patient ? `${Math.round(S.patient.age)} years` : 'Unknown'
+
+    const g = Viewer.geometry()
+    if (g) {
+      $('kvGrid').textContent = g.dims.join(' × ')
+      $('kvVox').textContent = g.spacing.map(n => +n.toFixed(2)).join(' × ') + ' mm'
+      $('ib-dims').textContent = g.dims.join('×')
+    }
+
+    // File checklist
+    const rows = SEQS.map(m => ({ key: m, label: SEQ_LABEL[m], req: m === 'flair', ok: !!sources[m] }))
+    rows.push({ key: 'seg', label: 'Segmentation', req: true, ok: hasSeg,
+      tag: hasSeg ? (segOrigin === 'uploaded' ? 'uploaded' : 'bundled') : 'missing' })
+    $('fileChecklist').innerHTML = rows.map(r => {
+      const cls = r.ok ? 'is-ok' : (r.req ? 'is-missing-req' : '')
+      const tag = r.tag || (r.req ? 'required' : (r.ok ? '' : 'optional'))
+      return `<li class="check ${cls}"><span class="ck"></span>${r.label}<span class="tag">${r.ok ? (r.tag || '') : (r.tag || tag)}</span></li>`
+    }).join('')
+
+    // Sequence list
+    SEQS.forEach(m => {
+      const sz = document.querySelector(`[data-size="${m}"]`)
+      const s = sources[m]
+      sz.textContent = s && s.size ? (s.size / 1048576).toFixed(1) + ' MB' : ''
+    })
+    syncSequence('flair')
+
+    // Segmentation panel
+    $('segSource').textContent = hasSeg ? 'Reference mask' : 'None'
+    document.querySelectorAll('.label-row').forEach(b => b.setAttribute('aria-pressed', 'true'))
+    $('overlayOpacity').value = 60; $('opVal').textContent = '60%'
+    Viewer.setOverlayOpacity(0.6)
+    const vols = Viewer.regionVolumes()
+    for (const r of ['wt', 'tc', 'et']) $('vol-' + r).textContent = vols ? UI.fmtMl(vols[r]) : '—'
+  }
+
+  function resetResults() {
+    S.result = null
+    UI.results.hide()
+    UI.pipeline.reset()
+    UI.pipeline.open(false)
+  }
+
+  function newCase() {
+    if (S.running || S.loading) return
+    Viewer.unload()
+    for (const s of Object.values(S.case ? S.case.sources : {})) if (s.blob) URL.revokeObjectURL(s.url)
+    S.case = null; S.patient = null
+    resetResults()
+    $('fileInput').value = ''
+    $('ib-dims').textContent = '—'; UI.readout.cursor(null)
+    document.querySelectorAll('.seq').forEach(b => b.setAttribute('aria-checked', 'false'))
+    setStage('empty')
+  }
+
+  // ══════════════════════════════════════════════
+  // VIEWER CONTROLS
+  // ══════════════════════════════════════════════
+  function setView(type) {
+    Viewer.setView(type)
+    document.querySelectorAll('#viewTabs [role=tab]').forEach(t =>
+      t.setAttribute('aria-selected', String(t.dataset.view === type)))
+  }
+
+  function syncSequence(name) {
+    document.querySelectorAll('.seq').forEach(b => b.setAttribute('aria-checked', String(b.dataset.seq === name)))
+    $('badgeSeq').textContent = SEQ_LABEL[name]
+  }
+
+  async function chooseSequence(name) {
+    if (!S.case || !S.case.sources[name] || S.loading || S.running || name === Viewer.current) return
+    S.loading = true
+    UI.busy.show(`Loading ${SEQ_LABEL[name]}…`, 40)
+    try {
+      await Viewer.switchSequence(name)
+      syncSequence(name)
+    } catch (err) {
+      console.error(err); UI.toast(`Could not load ${SEQ_LABEL[name]}.`, 'error')
+    }
+    UI.busy.hide(); S.loading = false
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen()
+    else document.documentElement.requestFullscreen?.().catch(() => UI.toast('Fullscreen is blocked by the browser.', 'warn'))
+  }
+
+  // ══════════════════════════════════════════════
+  // ANALYSIS
+  // ══════════════════════════════════════════════
+  async function runAnalysis() {
+    if (!S.case || S.running || S.loading) return
+    if (!S.case.hasSeg) return UI.toast('Analysis needs a segmentation mask for this case.', 'warn')
+
+    S.running = true
+    setStage('running')
+    resetResults()
+    UI.pipeline.open(true)
+    const t0 = performance.now()
+
+    try {
+      // The radiomics features are defined on FLAIR — make sure that's what's loaded
+      if (Viewer.current !== 'flair') {
+        UI.toast('Switched to FLAIR for analysis.', 'info', 2500)
+        await Viewer.switchSequence('flair'); syncSequence('flair')
+      }
+
+      UI.pipeline.setActive(0); await delay(420); UI.pipeline.setDone(0)
+
+      UI.pipeline.setActive(1)
+      const segRaw = Viewer.getSegData(), flairRaw = Viewer.getVolumeData()
+      if (!flairRaw || !segRaw) throw new Error('Volumes are not ready yet — wait a moment and try again.')
+      const N = segRaw.length
+      const segArr = new Uint8Array(N), flairArr = new Float32Array(N)
+      for (let i = 0; i < N; i++) { segArr[i] = Math.round(segRaw[i]); flairArr[i] = flairRaw[i] }
+      await delay(900); UI.pipeline.setDone(1)
+
+      UI.pipeline.setActive(2)
+      const age = S.patient ? Math.round(S.patient.age) : COHORT_MEDIAN_AGE
+      const actualClass = S.patient ? getSurvivalClass(S.patient.days).idx : null
+      const result = await runPipeline(segArr, flairArr, segArr, age, actualClass)
+      await delay(420); UI.pipeline.setDone(2)
+
+      UI.pipeline.setActive(3); await delay(200); UI.pipeline.setDone(3)
+      UI.pipeline.setActive(4); await delay(120); UI.pipeline.setDone(4)
+
+      S.result = result
+      UI.pipeline.setTotal((performance.now() - t0) / 1000)
+      await delay(150)
+      UI.results.show(result, S.patient)
+      UI.pipeline.open(false)
+      setStage('done')
+    } catch (err) {
+      console.error('Pipeline error:', err)
+      UI.toast(err.message || 'Analysis failed. See the console for details.', 'error', 6500)
+      UI.pipeline.reset()
+      setStage('ready')
+    } finally {
+      S.running = false
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  // REPORT (print → "Save as PDF")
+  // ══════════════════════════════════════════════
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+  function exportReport() {
+    if (!S.result) return
+    const r = S.result, v = Viewer.regionVolumes() || {}
+    const snap = Viewer.snapshot()
+    const pct = (x) => Math.round(x * 100) + '%'
+    const rec = S.patient
+      ? `${Math.round(S.patient.age)} y · recorded survival ${S.patient.days} d`
+      : `Unknown (age ${COHORT_MEDIAN_AGE} assumed)`
+
+    $('printReport').innerHTML = `
+      <h1>NeuroAccess — Triage Support Report</h1>
+      <div>${esc(new Date().toLocaleString())} · Research prototype, not a medical device</div>
+      <h2>Case</h2>
+      <table>
+        <tr><th>Case ID</th><td>${esc(S.case.id)}</td></tr>
+        <tr><th>Dataset record</th><td>${esc(rec)}</td></tr>
+        <tr><th>Tumor volume (WT / TC / ET)</th><td>${[v.wt, v.tc, v.et].map(x => x == null ? '—' : UI.fmtMl(x)).join(' / ')}</td></tr>
+      </table>
+      <h2>Triage recommendation</h2>
+      <div class="verdict">${esc(r.triage.verdict)}</div>
+      <div>${esc(r.triage.message)}</div>
+      <table><tr><th>Model confidence</th><td>${Math.round(r.triage.confidence * 100)}%</td></tr></table>
+      <h2>Survival outlook</h2>
+      <table>
+        <tr><th>Short (≤300 d)</th><td>${pct(r.survival.short)}</td></tr>
+        <tr><th>Mid (301–450 d)</th><td>${pct(r.survival.mid)}</td></tr>
+        <tr><th>Long (&gt;450 d)</th><td>${pct(r.survival.long)}</td></tr>
+        <tr><th>Predicted class</th><td>${['Short', 'Mid', 'Long'][r.survival.predicted]}</td></tr>
+      </table>
+      <h2>Segmentation metrics (demo mode)</h2>
+      <table>
+        <tr><th>Dice WT / TC / ET</th><td>${r.dice.wt.toFixed(3)} / ${r.dice.tc.toFixed(3)} / ${r.dice.et.toFixed(3)}</td></tr>
+        <tr><th>HD95 WT / TC / ET (published)</th><td>5.70 / 4.99 / 4.81 mm</td></tr>
+      </table>
+      ${snap ? `<h2>Image</h2><img src="${snap}" alt="Viewer snapshot">` : ''}
+      <div class="warn"><b>Decision-support prototype.</b> Not a diagnosis. Segmentation in this demo is simulated from a reference annotation. All outputs require review by a qualified clinician before any clinical action.</div>`
+    window.print()
+  }
+
+  // ══════════════════════════════════════════════
+  // EVENT WIRING
+  // ══════════════════════════════════════════════
+  function wire() {
+    const input = $('fileInput')
+    input.addEventListener('change', () => { if (input.files.length) loadFiles(input.files) })
+    $('btnChoose').addEventListener('click', () => input.click())
+    $('btnFirstDemo').addEventListener('click', () => S.demos[0] && loadDemo(S.demos[0].id))
+    $('demoList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-demo]'); if (b && !S.loading) loadDemo(b.dataset.demo)
+    })
+    $('btnNewCase').addEventListener('click', newCase)
+
+    // Drag & drop anywhere
+    let depth = 0
+    const over = (on) => { $('empty').classList.toggle('is-over', on); $('dropzone').classList.toggle('is-over', on) }
+    window.addEventListener('dragenter', (e) => { e.preventDefault(); depth++; over(true) })
+    window.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) over(false) })
+    window.addEventListener('dragover', (e) => e.preventDefault())
+    window.addEventListener('drop', (e) => {
+      e.preventDefault(); depth = 0; over(false)
+      if (e.dataTransfer.files.length && !S.loading && !S.running) {
+        if (S.case) newCase()
+        loadFiles(e.dataTransfer.files)
+      }
     })
 
-    if (loaded) {
-      // Update header patient tag with the extracted ID
-      const ptIdEl = document.getElementById('ptIdVal')
-      const ptId = ptIdEl ? ptIdEl.textContent : 'Patient Loaded'
-      document.getElementById('hd-patient').textContent = ptId
+    // Sequence + segmentation
+    $('seqList').addEventListener('click', (e) => { const b = e.target.closest('.seq'); if (b) chooseSequence(b.dataset.seq) })
+    document.querySelectorAll('.label-row').forEach(b => b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true'
+      b.setAttribute('aria-pressed', String(on))
+      Viewer.toggleRegion(b.dataset.region, on)
+    }))
+    $('overlayOpacity').addEventListener('input', (e) => {
+      $('opVal').textContent = e.target.value + '%'
+      Viewer.setOverlayOpacity(e.target.value / 100)
+    })
 
-      // Update volume dimensions from loaded volume
-      const vol = Viewer.nv.volumes[0]
-      if (vol && vol.hdr && vol.hdr.dims) {
-        const d = vol.hdr.dims
-        const dimStr = `${d[1]}\u00d7${d[2]}\u00d7${d[3]} \u00b7 1mm isotropic`
-        document.getElementById('hd-dims').textContent = dimStr
-        document.getElementById('ib-dims').textContent = `${d[1]}\u00d7${d[2]}\u00d7${d[3]}`
-      }
+    // Viewer bar
+    $('viewTabs').addEventListener('click', (e) => { const t = e.target.closest('[role=tab]'); if (t && S.case) setView(t.dataset.view) })
+    $('colormapSelect').addEventListener('change', (e) => Viewer.setColormap(e.target.value))
+    $('btnCross').addEventListener('click', toggleCross)
+    $('btnColorbar').addEventListener('click', toggleColorbar)
+    $('btnReset').addEventListener('click', () => { if (S.case) { Viewer.resetView(); setView('multi') } })
 
-      // Update modality buttons: unlock loaded ones, lock missing optional ones
-      const mods = ['flair', 't1', 't1ce', 't2']
-      mods.forEach(mod => {
-        const el = document.getElementById('mod-' + mod)
-        const sizeEl = document.getElementById('modsize-' + mod)
-        if (!el) return
-        if (files[mod]) {
-          el.classList.remove('mod-locked')
-          el.classList.add('loaded')
-          if (sizeEl) {
-            const kb = Math.round(files[mod].size / 1024)
-            sizeEl.textContent = kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'
-          }
-        } else {
-          el.classList.add('mod-locked')
-          el.classList.remove('loaded')
-          if (sizeEl) sizeEl.textContent = '—'
-        }
-      })
+    // Header + analysis
+    $('btnFullscreen').addEventListener('click', toggleFullscreen)
+    $('btnHelp').addEventListener('click', () => $('helpDialog').showModal())
+    $('helpClose').addEventListener('click', () => $('helpDialog').close())
+    $('helpDialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close() })
+    $('runBtn').addEventListener('click', runAnalysis)
+    $('exportBtn').addEventListener('click', exportReport)
 
-      // Set FLAIR as active modality highlight
-      UI.modalities.setActive('flair')
-
-      // Reset analysis results to placeholder state
-      UI.pipeline.reset()
-
-      // Load button success state
-      if (loadBtn) {
-        loadBtn.innerHTML = `
-          <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
-            <path d="M2 5.5l2.5 2.5 4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          Patient Loaded`
-        loadBtn.classList.add('done')
-        loadBtn.disabled = false
-      }
-
-    } else {
-      if (loadBtn) {
-        loadBtn.textContent = 'Error — try again'
-        loadBtn.disabled = false
-      }
-    }
-
-  } catch (err) {
-    console.error('Load patient error:', err)
-    if (loadBtn) {
-      loadBtn.textContent = 'Error — try again'
-      loadBtn.disabled = false
-    }
-  }
-}
-
-
-// ══════════════════════════════════════════════
-// GLOBAL EVENT HANDLERS
-// Called from HTML onclick attributes
-// ══════════════════════════════════════════════
-
-// ── Modality switch ──
-window.switchModality = async function(name) {
-  await window.NeuroAccess.Viewer.switchModality(name)
-  window.NeuroAccess.UI.modalities.setActive(name)
-}
-
-// ── Overlay toggle ──
-window.toggleOverlay = function(region, el) {
-  const isActive = el.classList.toggle('active')
-  window.NeuroAccess.Viewer.toggleOverlay(region, isActive)
-}
-
-// ── Overlay opacity ──
-window.setOverlayOpacity = function(val) {
-  const opacity = val / 100
-  window.NeuroAccess.Viewer.setOverlayOpacity(opacity)
-  document.getElementById('opVal').textContent = val + '%'
-}
-
-// ── View mode ──
-window.setSliceType = function(type, btn) {
-  window.NeuroAccess.Viewer.setSliceType(type)
-  document.querySelectorAll('.vtab').forEach(t => t.classList.remove('active'))
-  btn.classList.add('active')
-}
-
-// ── Viewer control buttons ──
-window.resetView       = () => window.NeuroAccess.Viewer.resetView()
-window.toggleCrosshair = () => window.NeuroAccess.Viewer.toggleCrosshair()
-window.toggleColorbar  = () => window.NeuroAccess.Viewer.toggleColorbar()
-window.setColormap     = (v) => window.NeuroAccess.Viewer.setColormap(v)
-
-
-// ══════════════════════════════════════════════
-// RUN ANALYSIS
-// Full pipeline with step-by-step UI progression
-// ══════════════════════════════════════════════
-window.runAnalysis = async function() {
-  const { UI, Viewer, pipeline: { runPipeline } } = window.NeuroAccess
-
-  // Must have a patient loaded
-  if (!Viewer.uploadedFiles || !Viewer.uploadedFiles.flair) {
-    alert('Please upload and load a patient before running analysis.')
-    return
+    document.addEventListener('keydown', onKey)
   }
 
-  UI.runBtn.setRunning()
-  UI.pipeline.reset()
-
-  await delay(100)
-
-  try {
-    // ── Step 0: Preprocessing ──
-    UI.pipeline.setActive(0)
-    await delay(420)
-    UI.pipeline.setDone(0, '0.82s')
-
-    // ── Step 1: Segmentation ──
-    UI.pipeline.setActive(1)
-
-    const segRaw   = Viewer.getSegData()
-    const flairRaw = Viewer.getVolumeData(0)
-
-    if (!flairRaw) {
-      alert('Volume data not ready. Wait for volumes to fully load then try again.')
-      UI.runBtn.setReady()
-      return
-    }
-
-    if (!segRaw) {
-      alert('Segmentation file is required for analysis.\nPlease upload a segmentation mask (.nii.gz) and reload the patient.')
-      UI.runBtn.setReady()
-      return
-    }
-
-    const N        = segRaw.length
-    const segArr   = new Uint8Array(N)
-    const flairArr = new Float32Array(N)
-
-    await delay(50)
-
-    for (let i = 0; i < N; i++) {
-      segArr[i]   = Math.round(segRaw[i])
-      flairArr[i] = flairRaw[i]
-    }
-
-    await delay(900)
-    UI.pipeline.setDone(1, '1.92s')
-
-    // ── Step 2: Radiomics ──
-    UI.pipeline.setActive(2)
-    await delay(50)
-
-    // Use actual patient age from record; fall back to dataset median if unknown
-    const age = window._patientData ? Math.round(window._patientData.age) : 62
-
-    // When ground truth is known, pass actual class so bars stay consistent
-    const actualClass = window._patientData
-      ? (window._patientData.days <= 300 ? 0 : window._patientData.days <= 450 ? 1 : 2)
-      : null
-
-    const result = await runPipeline(segArr, flairArr, segArr, age, actualClass)
-
-    await delay(420)
-    UI.pipeline.setDone(2, result.timings.radiomics.toFixed(2) + 's')
-
-    // ── Steps 3+4: Enhancement + Survival ──
-    UI.pipeline.setActive(3)
-    await delay(200)
-    UI.pipeline.setDone(3, '0.18s')
-
-    UI.pipeline.setActive(4)
-    await delay(120)
-    UI.pipeline.setDone(4, '0.09s')
-
-    // ── Render all results ──
-    await delay(150)
-    UI.renderResults(result)
-    UI.groundTruth.render(window._patientData, result.survival.predicted)
-
-
-  } catch (err) {
-    console.error('Pipeline error:', err)
+  function toggleCross() {
+    const on = $('btnCross').getAttribute('aria-pressed') !== 'true'
+    $('btnCross').setAttribute('aria-pressed', String(on)); Viewer.setCrosshair(on)
+  }
+  function toggleColorbar() {
+    const on = $('btnColorbar').getAttribute('aria-pressed') !== 'true'
+    $('btnColorbar').setAttribute('aria-pressed', String(on)); Viewer.setColorbar(on)
   }
 
-  UI.runBtn.setReady()
-}
+  function onKey(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    const t = e.target, tag = t.tagName
+    if (tag === 'INPUT' && t.type !== 'range' || tag === 'SELECT' || tag === 'TEXTAREA') return
+    if ($('helpDialog').open) return
+    const k = e.key.toLowerCase()
+    const views = { 1: 'multi', 2: 'axial', 3: 'coronal', 4: 'sagittal', 5: 'render' }
+    const seqKeys = { q: 'flair', w: 't1ce', e: 't1', t: 't2' }
+
+    if (k === '?') return $('helpDialog').showModal()
+    if (k === 'f') return toggleFullscreen()
+    if (k === 'n') return newCase()
+    if (!S.case) return
+    if (views[k]) return setView(views[k])
+    if (seqKeys[k]) return chooseSequence(seqKeys[k])
+    if (k === 'c') return toggleCross()
+    if (k === 'b') return toggleColorbar()
+    if (k === 'r') { Viewer.resetView(); return setView('multi') }
+    if (k === 'enter' && tag !== 'BUTTON') { e.preventDefault(); runAnalysis() }
+  }
+
+  boot()
+})()

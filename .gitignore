@@ -6,3 +6,6 @@ dist/
 .env
 CLAUDE_CONTEXT.md 
 PPT_GUIDE.md
+
+# Large demo MRI volumes (BraTS) — install locally, do not commit
+public/data/cases/

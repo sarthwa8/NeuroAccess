@@ -1,243 +1,197 @@
 // ══════════════════════════════════════════════
-// ui.js — NeuroAccess UI Controller
-// Panel updates, step animations, result rendering
+// ui.js — NeuroAccess presentation layer
+// Pure DOM rendering helpers. No app state lives here.
 // ══════════════════════════════════════════════
 
 window.NeuroAccess = window.NeuroAccess || {}
 
-// ──────────────────────────────────────────────
-// Splash screen
-// ──────────────────────────────────────────────
+const $ = (id) => document.getElementById(id)
+
 const UI = {
 
+  // ── Splash ───────────────────────────────────
   splash: {
-    fill: document.getElementById('splashFill'),
-    step: document.getElementById('splashStep'),
-
     setProgress(pct, msg) {
-      this.fill.style.width = pct + '%'
-      if (msg) this.step.textContent = msg
+      $('splashFill').style.width = pct + '%'
+      if (msg) $('splashStep').textContent = msg
     },
-
     hide() {
-      const el = document.getElementById('splash')
+      const el = $('splash')
+      $('app').classList.remove('hidden')
       el.classList.add('fade-out')
-      setTimeout(() => {
-        el.classList.add('hidden')
-        document.getElementById('app').classList.remove('hidden')
-      }, 500)
-    }
+      setTimeout(() => el.classList.add('hidden'), 400)
+    },
   },
 
-  // ──────────────────────────────────────────
-  // Pipeline steps
-  // ──────────────────────────────────────────
+  // ── Toasts (replace blocking alert()) ────────
+  toast(msg, kind = 'info', ms = 4200) {
+    const el = document.createElement('div')
+    el.className = `toast ${kind}`
+    el.setAttribute('role', kind === 'error' ? 'alert' : 'status')
+    el.innerHTML = '<i></i><span></span>'
+    el.lastChild.textContent = msg
+    $('toasts').appendChild(el)
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s' }, ms)
+    setTimeout(() => el.remove(), ms + 300)
+  },
+
+  // ── Workflow stepper ─────────────────────────
+  // stage: 'load' | 'review' | 'analyze' | 'triage' | 'complete'
+  stepper: {
+    order: ['load', 'review', 'analyze', 'triage'],
+    set(stage) {
+      const idx = stage === 'complete' ? this.order.length : this.order.indexOf(stage)
+      document.querySelectorAll('#stepper .step').forEach((el, i) => {
+        el.classList.toggle('is-done', i < idx)
+        el.classList.toggle('is-current', i === idx)
+        if (i === idx) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current')
+      })
+    },
+  },
+
+  // ── Viewer overlays ──────────────────────────
+  busy: {
+    show(msg = 'Loading…', pct = 0) {
+      $('busy').classList.remove('hidden')
+      this.update(msg, pct)
+    },
+    update(msg, pct) {
+      $('busyMsg').textContent = msg
+      $('busyFill').style.width = pct + '%'
+    },
+    hide() { $('busy').classList.add('hidden') },
+  },
+
+  // ── Pipeline ─────────────────────────────────
   pipeline: {
+    _t: 0,
     reset() {
       for (let i = 0; i < 5; i++) {
-        const el = document.getElementById(`ps-${i}`)
-        el.classList.remove('active', 'done')
-        const icon = el.querySelector('.ps-icon')
-        icon.innerHTML = `<span class="ps-num">${i + 1}</span>`
-        document.getElementById(`pt-${i}`).textContent = '—'
+        const el = $(`ps-${i}`)
+        el.classList.remove('is-active', 'is-done')
+        el.querySelector('.ic').textContent = String(i + 1)
+        $(`pt-${i}`).textContent = ''
       }
+      $('pipeTotal').textContent = ''
     },
-
+    open(on) { $('pipeline').open = on },
     setActive(i) {
-      const el = document.getElementById(`ps-${i}`)
-      el.classList.add('active')
-      el.classList.remove('done')
-      const icon = el.querySelector('.ps-icon')
-      icon.innerHTML = `<svg class="spin" width="12" height="12" viewBox="0 0 12 12" fill="none">
-        <circle cx="6" cy="6" r="4.5" stroke="rgba(37,232,232,0.2)" stroke-width="1.5"/>
-        <path d="M6 1.5 A4.5 4.5 0 0 1 10.5 6" stroke="#25e8e8" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>`
+      const el = $(`ps-${i}`)
+      el.classList.add('is-active')
+      el.querySelector('.ic').innerHTML =
+        '<svg class="spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>'
+      this._t = performance.now()
+    },
+    setDone(i) {
+      const el = $(`ps-${i}`)
+      el.classList.remove('is-active')
+      el.classList.add('is-done')
+      el.querySelector('.ic').innerHTML =
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+      $(`pt-${i}`).textContent = ((performance.now() - this._t) / 1000).toFixed(2) + 's'
+    },
+    setTotal(sec) { $('pipeTotal').textContent = `Done in ${sec.toFixed(1)}s` },
+  },
+
+  // ── Run button ───────────────────────────────
+  run: {
+    set(state, hint) {
+      const btn = $('runBtn'), lab = $('runLabel')
+      const icon = btn.querySelector('svg')
+      btn.disabled = state === 'disabled' || state === 'running'
+      icon.outerHTML = state === 'running'
+        ? '<svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>'
+        : '<svg width="14" height="14"><use href="#i-play"/></svg>'
+      lab.textContent = state === 'running' ? 'Analyzing…' : state === 'rerun' ? 'Re-run analysis' : 'Run analysis'
+      btn.classList.toggle('btn-primary', state !== 'rerun')
+      const h = $('runHint')
+      h.textContent = hint || ''
+      h.classList.toggle('is-warn', state === 'blocked')
+    },
+  },
+
+  // ── Results ──────────────────────────────────
+  results: {
+    hide() {
+      $('results').classList.add('hidden')
+      $('resultsEmpty').classList.remove('hidden')
+      $('confFill').style.width = '0'
+      for (let i = 0; i < 3; i++) $(`svf-${i}`).style.width = '0'
     },
 
-    setDone(i, timeStr) {
-      const el = document.getElementById(`ps-${i}`)
-      el.classList.remove('active')
-      el.classList.add('done')
-      const icon = el.querySelector('.ps-icon')
-      icon.innerHTML = `<svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-        <path d="M2 5 L4.5 7.5 L8.5 3" stroke="#3ddc6e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>`
-      document.getElementById(`pt-${i}`).textContent = timeStr
-    }
-  },
+    show(result, patient) {
+      $('resultsEmpty').classList.add('hidden')
+      const root = $('results')
+      root.classList.remove('hidden')
+      root.querySelectorAll('.section').forEach((s, i) => {
+        s.classList.remove('reveal'); void s.offsetWidth
+        s.style.animationDelay = (i * 70) + 'ms'; s.classList.add('reveal')
+      })
 
-  // ──────────────────────────────────────────
-  // Run button state
-  // ──────────────────────────────────────────
-  runBtn: {
-    setRunning() {
-      const btn = document.getElementById('runBtn')
-      btn.disabled = true
-      btn.innerHTML = `<svg class="spin" width="14" height="14" viewBox="0 0 14 14" fill="none">
-        <circle cx="7" cy="7" r="5.5" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-        <path d="M7 1.5 A5.5 5.5 0 0 1 12.5 7" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-      </svg> Analyzing...`
+      this.triage(result.triage)
+      this.survival(result.survival)
+      this.record(patient, result)
+      this.metrics(result.dice)
+      document.querySelector('.panel-right').scrollTop = 0
     },
 
-    setReady() {
-      const btn = document.getElementById('runBtn')
-      btn.disabled = false
-      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14"><polygon points="3,1 13,7 3,13" fill="white"/></svg> Run NeuroAccess Analysis`
-    }
-  },
+    triage(t) {
+      const card = $('triageCard')
+      card.className = `triage ${t.level}`
+      card.querySelector('use').setAttribute('href', `#i-${t.level}`)
+      $('triageLevel').textContent = { urgent: 'Urgent', routine: 'Routine', monitor: 'Monitor' }[t.level]
+      $('triageVerdict').textContent = t.verdict
+      $('triageMsg').textContent = t.message
+      const pct = Math.round(t.confidence * 100)
+      $('confVal').textContent = pct + '%'
+      requestAnimationFrame(() => setTimeout(() => { $('confFill').style.width = pct + '%' }, 80))
+    },
 
-  // ──────────────────────────────────────────
-  // Triage card
-  // ──────────────────────────────────────────
-  triage: {
-    render(result) {
-      const card = document.getElementById('triageCard')
-      const loading = document.getElementById('tc-loading')
-      const res = document.getElementById('tc-result')
+    survival(sv) {
+      const vals = [sv.short, sv.mid, sv.long]
+      vals.forEach((p, i) => {
+        const pct = Math.round(p * 100)
+        $(`svp-${i}`).textContent = pct + '%'
+        const row = document.querySelector(`.sv-row[data-i="${i}"]`)
+        row.classList.toggle('is-pred', i === sv.predicted)
+        row.querySelector('.sv-tag').textContent = i === sv.predicted ? 'PREDICTED' : ''
+        requestAnimationFrame(() => setTimeout(() => { $(`svf-${i}`).style.width = Math.max(pct, 2) + '%' }, 120))
+      })
+    },
 
-      // Remove old level classes
-      card.classList.remove('urgent', 'routine', 'monitor')
-      card.classList.add(result.level)
-
-      // Show result, hide loading
-      loading.classList.add('hidden')
-      res.classList.remove('hidden')
-
-      // Add top bar if not present
-      if (!card.querySelector('.tc-top-bar')) {
-        const bar = document.createElement('div')
-        bar.className = 'tc-top-bar'
-        card.insertBefore(bar, card.firstChild)
-      }
-
-      document.getElementById('tc-eyebrow').textContent = `TRIAGE OUTPUT · ${result.level.toUpperCase()}`
-      document.getElementById('tc-verdict').textContent  = result.verdict
-      document.getElementById('tc-message').textContent  = result.message
-
-      const confPct = Math.round(result.confidence * 100)
-      document.getElementById('tc-conf-val').textContent = confPct + '%'
-
-      // Animate confidence bar
-      setTimeout(() => {
-        document.getElementById('tc-conf-fill').style.width = confPct + '%'
-      }, 100)
-
-      card.classList.add('fade-in-up')
-
-      // Scroll right panel to top so triage is always the first thing visible
-      const panel = document.getElementById('panelRight')
-      if (panel) panel.scrollTop = 0
-    }
-  },
-
-  // ──────────────────────────────────────────
-  // Survival bars
-  // ──────────────────────────────────────────
-  survival: {
-    render(sv) {
-      const sp = Math.round(sv.short * 100)
-      const mp = Math.round(sv.mid   * 100)
-      const lp = Math.round(sv.long  * 100)
-
-      setTimeout(() => {
-        document.getElementById('svf-short').style.width = sp + '%'
-        document.getElementById('svf-mid').style.width   = mp + '%'
-        document.getElementById('svf-long').style.width  = lp + '%'
-      }, 200)
-
-      document.getElementById('svp-short').textContent = sp + '%'
-      document.getElementById('svp-mid').textContent   = mp + '%'
-      document.getElementById('svp-long').textContent  = lp + '%'
-
-      // Mark predicted class
-      const tagIds = ['svt-short', 'svt-mid', 'svt-long']
-      tagIds.forEach(id => document.getElementById(id).textContent = '')
-      document.getElementById(tagIds[sv.predicted]).textContent = 'PREDICTED'
-    }
-  },
-
-  // ──────────────────────────────────────────
-  // Dice metrics
-  // ──────────────────────────────────────────
-  dice: {
-    render(dice) {
-      const vals = { wt: dice.wt, tc: dice.tc, et: dice.et }
-      for (const [region, val] of Object.entries(vals)) {
-        const formatted = val.toFixed(3)
-        document.getElementById(`dv-${region}`).textContent = formatted
-        setTimeout(() => {
-          document.getElementById(`df-${region}`).style.width = (val * 100) + '%'
-        }, 300)
-      }
-
-      // HD95 from paper (validated results)
-      document.getElementById('hd-wt').textContent = '5.70 mm'
-      document.getElementById('hd-tc').textContent = '4.99 mm'
-      document.getElementById('hd-et').textContent = '4.81 mm'
-    }
-  },
-
-  // ──────────────────────────────────────────
-  // Info bar (bottom of viewer)
-  // ──────────────────────────────────────────
-  infoBar: {
-    setVoxel(val)  { document.getElementById('ib-voxel').textContent = (typeof val === 'number' && isFinite(val)) ? val.toFixed(0) : '—' },
-    setPos(x, y, z){ document.getElementById('ib-pos').textContent = x !== undefined ? `${Math.round(x)}, ${Math.round(y)}, ${Math.round(z)}` : '—' },
-    setSlice(s)    { document.getElementById('ib-slice').textContent = s !== undefined ? String(s) : '—' }
-  },
-
-  // ──────────────────────────────────────────
-  // Modality selector highlight
-  // ──────────────────────────────────────────
-  modalities: {
-    setActive(name) {
-      document.querySelectorAll('.mod').forEach(m => m.classList.remove('active'))
-      const el = document.getElementById(`mod-${name}`)
-      if (el) el.classList.add('active')
-    }
-  },
-
-  // ──────────────────────────────────────────
-  // Patient record — actual survival outcome
-  // Shown when patient ID matches BraTS database
-  // ──────────────────────────────────────────
-  groundTruth: {
-    render(patientData, predictedIdx) {
-      const row     = document.getElementById('svActual')
-      const content = document.getElementById('svActualContent')
-      if (!row || !content) return
-
-      if (!patientData) {
-        row.classList.add('hidden')
+    // Dataset ground truth (when the case is a known BraTS training ID)
+    record(patient, result) {
+      const box = $('record'), body = $('recordBody')
+      box.classList.remove('hidden')
+      if (!patient) {
+        body.innerHTML = '<span style="color:var(--text-3)">No dataset record for this ID. Age assumed to be 62 (cohort median).</span>'
         return
       }
+      const cls = getSurvivalClass(patient.days)
+      const match = cls.idx === result.survival.predicted
+      body.innerHTML =
+        `<span>Age <b class="num">${Math.round(patient.age)}</b></span>` +
+        `<span>Recorded survival <b class="num">${patient.days} d</b> (${cls.label.toLowerCase()})</span>` +
+        `<span class="match ${match ? 'ok' : 'no'}">${match ? 'Consistent with prediction' : 'Differs from prediction'}</span>`
+    },
 
-      const days = patientData.days
-      const cls  = days <= 300 ? { idx: 0, label: 'SHORT', color: 'var(--red)' }
-                 : days <= 450 ? { idx: 1, label: 'MID',   color: 'var(--yel)' }
-                 :               { idx: 2, label: 'LONG',  color: 'var(--grn)' }
-
-      const match = cls.idx === predictedIdx
-
-      content.innerHTML =
-        `<span class="sv-gt-class" style="color:${cls.color}">${cls.label}</span>` +
-        `<span class="sv-gt-days">${days} days</span>` +
-        `<span class="sv-gt-match ${match ? 'sv-gt-match--ok' : 'sv-gt-match--no'}">` +
-          (match ? 'Consistent with prediction' : 'Differs from prediction') +
-        `</span>`
-
-      row.classList.remove('hidden')
-    }
+    metrics(d) {
+      $('dv-wt').textContent = d.wt.toFixed(3)
+      $('dv-tc').textContent = d.tc.toFixed(3)
+      $('dv-et').textContent = d.et.toFixed(3)
+    },
   },
 
-  // ──────────────────────────────────────────
-  // Full results render
-  // ──────────────────────────────────────────
-  renderResults(result) {
-    this.triage.render(result.triage)
-    this.survival.render(result.survival)
-    this.dice.render(result.dice)
-  }
+  // ── Viewer readouts ──────────────────────────
+  readout: {
+    cursor(mm, value) {
+      $('ib-pos').textContent = mm ? mm.slice(0, 3).map(n => Math.round(n)).join(', ') : '—'
+      $('ib-voxel').textContent = (typeof value === 'number' && isFinite(value)) ? value.toFixed(0) : '—'
+    },
+  },
+
+  fmtMl: (mm3) => (mm3 / 1000).toFixed(1) + ' mL',
 }
 
 window.NeuroAccess.UI = UI
+window.$ = $
